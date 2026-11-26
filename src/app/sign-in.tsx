@@ -1,0 +1,166 @@
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { SegmentedControl } from '@/components/chip';
+import { TextField } from '@/components/text-field';
+import { ThemedText } from '@/components/themed-text';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { friendlyError } from '@/lib/api';
+import { supabase } from '@/lib/supabase';
+
+type Mode = 'login' | 'signup';
+
+export default function SignInScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const [mode, setMode] = useState<Mode>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function submit() {
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !password) {
+      Alert.alert('Faltou email ou senha');
+      return;
+    }
+    if (mode === 'signup' && !name.trim()) {
+      Alert.alert('Qual é o seu vulgo?', 'É o nome que vai aparecer no ranking.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (mode === 'login') {
+        const { error } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email: trimmedEmail,
+          password,
+          options: { data: { display_name: name.trim() } },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          Alert.alert(
+            'Confirme seu email',
+            'Mandamos um link pro seu email. Depois de confirmar, volte aqui e entre.'
+          );
+          setMode('login');
+        }
+      }
+      // com a sessão criada, o layout raiz troca pra tela principal sozinho
+    } catch (error) {
+      Alert.alert('Eita', friendlyError(error));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: theme.background }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.container,
+          { paddingTop: insets.top + Spacing.six, paddingBottom: insets.bottom + Spacing.four },
+        ]}>
+        <View style={styles.hero}>
+          <Image source={require('../../assets/images/splash-icon.png')} style={styles.logo} contentFit="contain" />
+          <ThemedText type="title">Tá Pago</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.center}>
+            Treinou? Posta. Não treinou? Vai ser cobrado. 👀
+          </ThemedText>
+        </View>
+
+        <SegmentedControl
+          options={[
+            { id: 'login', label: 'Entrar' },
+            { id: 'signup', label: 'Criar conta' },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+
+        <View style={styles.form}>
+          {mode === 'signup' && (
+            <TextField
+              label="Seu vulgo"
+              placeholder="Como te chamam na academia"
+              value={name}
+              onChangeText={setName}
+              autoCapitalize="words"
+              maxLength={40}
+              textContentType="name"
+            />
+          )}
+          <TextField
+            label="Email"
+            placeholder="voce@email.com"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
+          />
+          <TextField
+            label="Senha"
+            placeholder={mode === 'signup' ? 'Mínimo 6 caracteres' : 'Sua senha'}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType={mode === 'signup' ? 'newPassword' : 'password'}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            onSubmitEditing={submit}
+          />
+          <Button title={mode === 'login' ? 'Entrar' : 'Criar conta'} onPress={submit} loading={loading} />
+          {mode === 'login' && (
+            <Button
+              title="Esqueci minha senha"
+              variant="ghost"
+              size="sm"
+              onPress={() => router.push('/forgot-password')}
+            />
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  container: {
+    paddingHorizontal: Spacing.four,
+    gap: Spacing.four,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  hero: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginBottom: Spacing.three,
+  },
+  logo: {
+    width: 170,
+    height: 150,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  form: {
+    gap: Spacing.three,
+  },
+});

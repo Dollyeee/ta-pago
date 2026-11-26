@@ -1,57 +1,64 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ThemeColor } from '@/constants/theme';
+import { headingStyle, useResolvedTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: 'default' | 'title' | 'subtitle' | 'heading' | 'small' | 'smallBold' | 'caption' | 'link';
   themeColor?: ThemeColor;
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
-  const theme = useTheme();
+/** Tipos que usam a fonte de título do tema (o resto fica na fonte do sistema, pra ler bem) */
+const HEADING_TYPES = new Set(['title', 'subtitle', 'heading']);
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+  const { palette, typography } = useResolvedTheme();
+  const color = palette[themeColor ?? (type === 'link' ? 'tint' : 'text')];
+  const themed = HEADING_TYPES.has(type) ? headingStyle(typography, styles[type]) : null;
+
+  return <Text style={[{ color }, styles[type], themed, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
+  default: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: 400,
+  },
+  title: {
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: 800,
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: 700,
+  },
+  heading: {
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: 700,
+  },
   small: {
     fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
+    lineHeight: 19,
+    fontWeight: 400,
   },
   smallBold: {
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 19,
     fontWeight: 700,
   },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
+  caption: {
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: 500,
   },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
   link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: 700,
   },
 });

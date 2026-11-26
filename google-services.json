@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "559860828537",
+    "project_id": "bora-treinar-kfrwe",
+    "storage_bucket": "bora-treinar-kfrwe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:559860828537:android:294d863b97b3ad6f4f07a8",
+        "android_client_info": {
+          "package_name": "com.boratreinar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZ_2Lj9sl5hE6sG3s0AKUOTZQR_bBqVXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
