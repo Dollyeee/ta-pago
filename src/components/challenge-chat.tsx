@@ -8,7 +8,7 @@ import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useGradients, useTheme } from '@/hooks/use-theme';
 import { friendlyError, sendMessage } from '@/lib/api';
 import { formatTime, timeAgo } from '@/lib/dates';
 import type { Message } from '@/lib/types';
@@ -23,6 +23,7 @@ type Props = {
 
 export function ChallengeChat({ challengeId, userId, messages, onSent }: Props) {
   const theme = useTheme();
+  const { brand } = useGradients();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
@@ -91,7 +92,9 @@ export function ChallengeChat({ challengeId, userId, messages, onSent }: Props) 
                 <View
                   style={[
                     styles.bubble,
-                    { backgroundColor: mine ? theme.tint : theme.backgroundElement },
+                    mine
+                      ? { backgroundColor: theme.tint, backgroundImage: brand }
+                      : { backgroundColor: theme.backgroundElement },
                     mine ? styles.bubbleMine : styles.bubbleOther,
                   ]}>
                   {!mine && !grouped && (

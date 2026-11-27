@@ -1,22 +1,30 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
+import { ActionTile } from '@/components/action-tile';
+import { Avatar } from '@/components/avatar';
 import { ChallengeCard } from '@/components/challenge-card';
 import { EmptyState } from '@/components/empty-state';
+import { RecentActivity } from '@/components/recent-activity';
 import { StatusBarScrim } from '@/components/status-bar-scrim';
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { TodayCard } from '@/components/today-card';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useRealtime } from '@/hooks/use-realtime';
 import { useTheme } from '@/hooks/use-theme';
-import { fetchMyChallenges, friendlyError } from '@/lib/api';
+import { fetchFeed, fetchMyChallenges, fetchMyStats, friendlyError } from '@/lib/api';
 import { challengeStatus } from '@/lib/dates';
-import type { ChallengeSummary } from '@/lib/types';
+import type { ChallengeSummary, FeedItem } from '@/lib/types';
 import { useSession, useUserId } from '@/providers/session';
 
 const ORDER = { active: 0, upcoming: 1, ended: 2 } as const;
+const RECENT_COUNT = 4;
+
+/** Entrada suave das seções, uma depois da outra */
+const enter = (i: number) => FadeInDown.duration(380).delay(60 * i);
 
 export default function ChallengesScreen() {
   const userId = useUserId();
@@ -25,10 +33,19 @@ export default function ChallengesScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [challenges, setChallenges] = useState<ChallengeSummary[] | null>(null);
+  const [dates, setDates] = useState<string[] | null>(null);
+  const [recent, setRecent] = useState<FeedItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
+    // estatísticas e feed são extras: se falharem, o início continua funcionando
+    fetchMyStats(userId)
+      .then((s) => setDates(s.dates))
+      .catch(() => setDates((d) => d ?? []));
+    fetchFeed()
+      .then((f) => setRecent(f.items.slice(0, RECENT_COUNT)))
+      .catch(() => {});
     try {
       const list = await fetchMyChallenges(userId);
       list.sort(
@@ -56,55 +73,74 @@ export default function ChallengesScreen() {
     setRefreshing(false);
   };
 
-  const hasActive = challenges?.some((c) => challengeStatus(c.start_date, c.end_date).state === 'active');
+  const hasActive = !!challenges?.some((c) => challengeStatus(c.start_date, c.end_date).state === 'active');
   const firstName = profile?.display_name.split(' ')[0] ?? '';
 
   return (
     <>
       <FlatList
         style={{ backgroundColor: theme.background }}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.four }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.three }]}
         data={challenges ?? []}
         keyExtractor={(c) => c.id}
-        renderItem={({ item }) => <ChallengeCard challenge={item} />}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={enter(4 + index)}>
+            <ChallengeCard challenge={item} />
+          </Animated.View>
+        )}
         ItemSeparatorComponent={() => <View style={{ height: Spacing.three }} />}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.tint} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View>
-              <ThemedText type="title">Fala{firstName ? `, ${firstName}` : ''} 👊</ThemedText>
-              <ThemedText themeColor="textSecondary">Hoje já tá pago ou vai deixar pra amanhã? 👀</ThemedText>
-            </View>
+            <Animated.View entering={enter(0)} style={styles.greeting}>
+              <View style={styles.flex}>
+                <ThemedText type="caption" themeColor="textSecondary" style={styles.kicker}>
+                  Tá Pago
+                </ThemedText>
+                <ThemedText type="title">Fala{firstName ? `, ${firstName}` : ''} 👊</ThemedText>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Abrir meu perfil"
+                onPress={() => router.push('/profile')}>
+                <Avatar name={profile?.display_name ?? ''} path={profile?.avatar_path} size={46} ring={theme.tint} />
+              </Pressable>
+            </Animated.View>
 
-            {hasActive && (
-              <Button title="Pagar o treino" icon="checkmark-circle" onPress={() => router.push('/checkin/new')} />
-            )}
+            <Animated.View entering={enter(1)}>
+              <TodayCard dates={dates} canCheckIn={hasActive} onCheckIn={() => router.push('/checkin/new')} />
+            </Animated.View>
 
-            <View style={styles.actions}>
-              <Button
-                title="Criar desafio"
+            <Animated.View entering={enter(2)} style={styles.actions}>
+              <ActionTile
                 icon="add"
-                variant="secondary"
-                size="sm"
-                style={styles.flex}
+                title="Criar desafio"
+                subtitle="Chama a galera"
                 onPress={() => router.push('/challenge/new')}
               />
-              <Button
-                title="Entrar com código"
+              <ActionTile
                 icon="key"
-                variant="secondary"
-                size="sm"
-                style={styles.flex}
+                title="Entrar"
+                subtitle="Tenho um código"
                 onPress={() => router.push('/challenge/join')}
               />
-            </View>
+            </Animated.View>
 
             {error && (
               <ThemedText type="small" themeColor="danger">
                 {error}
               </ThemedText>
             )}
-            {!!challenges?.length && <ThemedText type="subtitle">Seus desafios</ThemedText>}
+            {!!challenges?.length && (
+              <Animated.View entering={enter(3)} style={styles.sectionTitle}>
+                <ThemedText type="heading">Seus desafios</ThemedText>
+                <View style={[styles.count, { backgroundColor: theme.tintSoft }]}>
+                  <ThemedText type="caption" themeColor="tint" style={styles.countText}>
+                    {challenges.length}
+                  </ThemedText>
+                </View>
+              </Animated.View>
+            )}
           </View>
         }
         ListEmptyComponent={
@@ -120,6 +156,7 @@ export default function ChallengesScreen() {
             />
           )
         }
+        ListFooterComponent={<RecentActivity items={recent} userId={userId} />}
       />
       <StatusBarScrim />
     </>
@@ -138,12 +175,39 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     marginBottom: Spacing.three,
   },
-  actions: {
+  greeting: {
     flexDirection: 'row',
-    gap: Spacing.two,
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  kicker: {
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
+    fontWeight: 700,
   },
   flex: {
     flex: 1,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: Spacing.two + 2,
+  },
+  sectionTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+  count: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  countText: {
+    fontWeight: 800,
   },
   loading: {
     marginTop: Spacing.six,

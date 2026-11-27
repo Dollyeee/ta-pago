@@ -11,6 +11,8 @@ export type Palette = {
   /** Borda dos cartões ('transparent' = sem borda) */
   cardBorder: string;
   tint: string;
+  /** Segunda cor dos gradientes (botão principal, destaques): tint → accent. O onTint precisa ler bem nas duas. */
+  accent: string;
   tintSoft: string;
   onTint: string;
   danger: string;
@@ -54,6 +56,7 @@ const cyberpunk: Palette = {
   border: '#33264F',
   cardBorder: '#3B2A63',
   tint: '#9D4DFF',
+  accent: '#FF4D9D',
   tintSoft: '#2A1650',
   onTint: '#FFFFFF',
   danger: '#FF4D9D',
@@ -94,6 +97,7 @@ const floresta: Palette = {
   border: '#24402F',
   cardBorder: '#2A4A36',
   tint: '#7FD48A',
+  accent: '#E8C468',
   tintSoft: '#1A3A24',
   onTint: '#0B1510',
   danger: '#FF7A6B',
@@ -111,6 +115,7 @@ const porDoSol: Palette = {
   border: '#43283F',
   cardBorder: '#5A2E4A',
   tint: '#FF7A45',
+  accent: '#FF4D8D',
   tintSoft: '#3A1E22',
   onTint: '#1A0F1C',
   danger: '#FF4D6D',
@@ -128,6 +133,7 @@ const gelo: Palette = {
   border: '#C9DFEE',
   cardBorder: '#D6E8F5',
   tint: '#1F8FE0',
+  accent: '#3B5BDB',
   tintSoft: '#DCEEFC',
   onTint: '#FFFFFF',
   danger: '#E0435A',
@@ -145,6 +151,7 @@ const lava: Palette = {
   border: '#3A1F17',
   cardBorder: '#4A2418',
   tint: '#FF4D1A',
+  accent: '#FFB020',
   tintSoft: '#3A140A',
   onTint: '#140805',
   danger: '#FF5C8A',
@@ -162,6 +169,7 @@ const ouro: Palette = {
   border: '#332D1E',
   cardBorder: '#4A3F22',
   tint: '#D4AF37',
+  accent: '#F2D98C',
   tintSoft: '#2E2712',
   onTint: '#0C0B08',
   danger: '#E5675B',
@@ -179,6 +187,7 @@ const menta: Palette = {
   border: '#CBE9DD',
   cardBorder: '#D5EEE5',
   tint: '#0E9F7E',
+  accent: '#0B7FA6',
   tintSoft: '#D7F5EC',
   onTint: '#FFFFFF',
   danger: '#E0525E',
@@ -196,6 +205,7 @@ const retro: Palette = {
   border: '#D6C6A2',
   cardBorder: '#CDBB94',
   tint: '#D7263D',
+  accent: '#F46036',
   tintSoft: '#F5D3C9',
   onTint: '#FFF8EC',
   danger: '#8E1B2C',
@@ -212,6 +222,7 @@ const hacker: Palette = {
   border: '#1D3A28',
   cardBorder: '#1F4A30',
   tint: '#39FF88',
+  accent: '#2EE6D6',
   tintSoft: '#0F2E1C',
   onTint: '#03140A',
   danger: '#FF4D6D',
@@ -228,6 +239,7 @@ const oceano: Palette = {
   border: '#1F3A57',
   cardBorder: '#21476B',
   tint: '#2EC5FF',
+  accent: '#5B7CFF',
   tintSoft: '#0C2B42',
   onTint: '#03131F',
   danger: '#FF6B81',
@@ -244,11 +256,19 @@ const sakura: Palette = {
   border: '#F3C6D6',
   cardBorder: '#F6CFDD',
   tint: '#E84A8A',
+  accent: '#B84DE0',
   tintSoft: '#FFE0EC',
   onTint: '#FFFFFF',
   danger: '#D93A4A',
   success: '#2E9E6B',
   glow: 'transparent',
+};
+
+// Fonte de título padrão (a mesma do site) pros temas que não têm uma própria
+const outfit: ThemeTypography = {
+  family: 'Outfit_700Bold',
+  asset: require('@expo-google-fonts/outfit/700Bold/Outfit_700Bold.ttf'),
+  letterSpacing: -0.3,
 };
 
 const darkOnly = (palette: Palette) => ({ forceScheme: 'dark' as const, light: palette, dark: palette });
@@ -257,6 +277,7 @@ const lightOnly = (palette: Palette) => ({ forceScheme: 'light' as const, light:
 export const Themes: Record<ThemeName, ThemeDefinition> = {
   cyberpunk: {
     label: 'Cyberpunk',
+    typography: outfit,
     swatch: ['#9D4DFF', '#FF4D9D', '#3DF5FF'],
     forceScheme: 'dark',
     light: cyberpunk,
@@ -264,6 +285,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
   },
   laranja: {
     label: 'Laranja',
+    typography: outfit,
     swatch: ['#FF5A1F', '#FFE9E0', '#111113'],
     light: {
       text: '#111113',
@@ -274,6 +296,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
       border: '#E2E2E7',
       cardBorder: 'transparent',
       tint: '#FF5A1F',
+      accent: '#E8341C',
       tintSoft: '#FFE9E0',
       onTint: '#FFFFFF',
       danger: '#E5484D',
@@ -289,6 +312,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
       border: '#2A2A30',
       cardBorder: 'transparent',
       tint: '#FF6A33',
+      accent: '#FF3D2E',
       tintSoft: '#3A1D12',
       onTint: '#FFFFFF',
       danger: '#FF6369',
@@ -298,6 +322,12 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
   },
   hacker: {
     label: 'Hacker',
+    typography: {
+      family: 'JetBrainsMono_700Bold',
+      asset: require('@expo-google-fonts/jetbrains-mono/700Bold/JetBrainsMono_700Bold.ttf'),
+      letterSpacing: -0.5,
+      scale: 0.95,
+    },
     swatch: ['#39FF88', '#B6FF3B', '#050A07'],
     forceScheme: 'dark',
     light: hacker,
@@ -305,6 +335,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
   },
   oceano: {
     label: 'Oceano',
+    typography: outfit,
     swatch: ['#2EC5FF', '#3DF2C0', '#06121F'],
     forceScheme: 'dark',
     light: oceano,
@@ -312,6 +343,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
   },
   sakura: {
     label: 'Sakura',
+    typography: outfit,
     swatch: ['#E84A8A', '#FDE8EF', '#3A1F2B'],
     forceScheme: 'light',
     light: sakura,
@@ -319,6 +351,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
   },
   grafite: {
     label: 'Grafite',
+    typography: outfit,
     swatch: ['#111111', '#9A9A9A', '#F2F2F2'],
     light: {
       text: '#111111',
@@ -329,6 +362,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
       border: '#DDDDDD',
       cardBorder: 'transparent',
       tint: '#111111',
+      accent: '#3D3D3D',
       tintSoft: '#E6E6E6',
       onTint: '#FFFFFF',
       danger: '#D64545',
@@ -344,6 +378,7 @@ export const Themes: Record<ThemeName, ThemeDefinition> = {
       border: '#2A2A2A',
       cardBorder: 'transparent',
       tint: '#F2F2F2',
+      accent: '#B8B8B8',
       tintSoft: '#2A2A2A',
       onTint: '#0B0B0B',
       danger: '#FF6B6B',

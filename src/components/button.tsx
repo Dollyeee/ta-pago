@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
-import { useHeadingStyle, useTheme } from '@/hooks/use-theme';
+import { useGradients, useHeadingStyle, useTheme } from '@/hooks/use-theme';
 
 type Props = {
   title: string;
@@ -27,6 +27,7 @@ export function Button({
   style,
 }: Props) {
   const theme = useTheme();
+  const { brand } = useGradients();
   // botões usam a fonte de título do tema (Lava em caixa alta, Retrô pixelado...)
   const themedLabel = useHeadingStyle(size === 'sm' ? styles.labelSmallBase : styles.labelBase);
   const palette = {
@@ -46,8 +47,15 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         size === 'sm' && styles.small,
-        { backgroundColor: palette.bg, opacity: inactive ? 0.5 : pressed ? 0.8 : 1 },
-        glow && { boxShadow: `0px 0px 18px 0px ${theme.glow}` },
+        {
+          backgroundColor: palette.bg,
+          opacity: inactive ? 0.5 : pressed ? 0.9 : 1,
+          transform: [{ scale: pressed && !inactive ? 0.97 : 1 }],
+        },
+        // principal: gradiente do tema (tint → accent); secundário: contorno discreto
+        variant === 'primary' && { backgroundImage: brand },
+        variant === 'secondary' && { borderWidth: 1, borderColor: theme.cardBorder },
+        glow && { boxShadow: `0px 6px 20px -4px ${theme.glow}` },
         style,
       ]}>
       {loading ? (

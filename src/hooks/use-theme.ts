@@ -28,6 +28,25 @@ export function useTheme(): Palette {
 }
 
 /**
+ * Gradientes do tema, pra usar em `backgroundImage` (o React Native desenha nativo, sem biblioteca).
+ * Sempre junto com um backgroundColor de reserva, pro caso de o gradiente não ser desenhado.
+ */
+export function gradients(palette: Palette) {
+  return {
+    /** botão principal, barras de progresso, pódio */
+    brand: `linear-gradient(135deg, ${palette.tint}, ${palette.accent})`,
+    /** cartões de destaque: cor do tema bem suave caindo pro fundo do cartão */
+    soft: `linear-gradient(160deg, ${palette.tintSoft} 0%, ${palette.backgroundElement} 70%)`,
+    /** brilho no alto dos cabeçalhos */
+    glow: `radial-gradient(circle at 50% 0%, ${palette.tintSoft} 0%, ${palette.background} 70%)`,
+  };
+}
+
+export function useGradients() {
+  return gradients(useTheme());
+}
+
+/**
  * Estilo de título do tema (fonte, caixa alta, espaçamento), aplicado por cima do estilo base.
  * A fonte já vem no peso certo, então o fontWeight volta pro normal (no Android, peso + fonte
  * customizada pode fazer cair na fonte do sistema).

@@ -29,12 +29,24 @@ export function CheckinCard({ item, userId, onToggleReaction, showChallenge, exp
   const authorName = item.author?.display_name ?? 'Alguém';
 
   const open = () => router.push({ pathname: '/checkin/[id]', params: { id: item.id } });
+  const tags = (
+    <>
+      <Text style={[styles.tag, { backgroundColor: photo ? `${theme.background}D9` : theme.tintSoft, color: theme.tint }]}>
+        {activity.emoji} {activity.label}
+      </Text>
+      {!!item.duration_minutes && (
+        <Text style={[styles.tag, { backgroundColor: photo ? `${theme.background}D9` : theme.backgroundSelected, color: theme.text }]}>
+          ⏱ {item.duration_minutes} min
+        </Text>
+      )}
+    </>
+  );
 
   return (
     <Pressable
       disabled={expanded}
       onPress={open}
-      style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}>
+      style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.cardBorder }]}>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`Perfil de ${authorName}`}
@@ -52,19 +64,23 @@ export function CheckinCard({ item, userId, onToggleReaction, showChallenge, exp
         </View>
       </Pressable>
 
-      {photo && <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" transition={200} />}
+      {photo && (
+        <View>
+          <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" transition={200} />
+          {/* a foto se funde no cartão e os selos ficam por cima dela */}
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundImage: `linear-gradient(0deg, ${theme.backgroundElement} 0%, transparent 30%)` },
+            ]}
+          />
+          <View style={[styles.tags, styles.tagsOnPhoto]}>{tags}</View>
+        </View>
+      )}
 
       <View style={styles.body}>
-        <View style={styles.tags}>
-          <Text style={[styles.tag, { backgroundColor: theme.tintSoft, color: theme.tint }]}>
-            {activity.emoji} {activity.label}
-          </Text>
-          {!!item.duration_minutes && (
-            <Text style={[styles.tag, { backgroundColor: theme.backgroundElement, color: theme.text }]}>
-              ⏱ {item.duration_minutes} min
-            </Text>
-          )}
-        </View>
+        {!photo && <View style={styles.tags}>{tags}</View>}
         {!!item.title && <ThemedText type="heading">{item.title}</ThemedText>}
         {!!item.description && (
           <ThemedText type="small" numberOfLines={expanded ? undefined : 3}>
@@ -118,7 +134,7 @@ export function ReactionBar({
             style={({ pressed }) => [
               styles.reaction,
               {
-                backgroundColor: mine ? theme.tintSoft : theme.backgroundElement,
+                backgroundColor: mine ? theme.tintSoft : theme.backgroundSelected,
                 borderColor: mine ? theme.tint : 'transparent',
                 transform: [{ scale: pressed ? 0.92 : 1 }],
               },
@@ -158,7 +174,7 @@ export function withToggledReaction<T extends Pick<FeedItem, 'id' | 'reactions'>
 const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   header: {
@@ -184,6 +200,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
+  },
+  tagsOnPhoto: {
+    position: 'absolute',
+    left: Spacing.three,
+    bottom: Spacing.two,
   },
   tag: {
     fontSize: 13,

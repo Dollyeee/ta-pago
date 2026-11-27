@@ -20,13 +20,15 @@ import { CheckinCard } from '@/components/checkin-card';
 import { SegmentedControl } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
 import { LeaderboardRow } from '@/components/leaderboard';
+import { Podium } from '@/components/podium';
+import { ProgressBar } from '@/components/progress-bar';
 import { HeaderIconButton, ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { TodayBar } from '@/components/today-bar';
 import { Radius, Spacing } from '@/constants/theme';
 import { useReactionToggle } from '@/hooks/use-reaction-toggle';
 import { useRealtime } from '@/hooks/use-realtime';
-import { useTheme } from '@/hooks/use-theme';
+import { useGradients, useTheme } from '@/hooks/use-theme';
 import { scoringInfo } from '@/lib/activities';
 import {
   deleteChallenge,
@@ -53,6 +55,7 @@ export default function ChallengeScreen() {
   const userId = useUserId();
   const router = useRouter();
   const theme = useTheme();
+  const { soft } = useGradients();
   const insets = useSafeAreaInsets();
 
   const [tab, setTab] = useState<Tab>(initialTab === 'chat' || initialTab === 'feed' ? initialTab : 'ranking');
@@ -268,6 +271,10 @@ export default function ChallengeScreen() {
     challenge.one_per_day && challenge.scoring === 'checkins' && '📅 Só 1 treino por dia conta',
   ].filter(Boolean) as string[];
 
+  // pódio só quando os três primeiros já pontuaram; o resto segue na lista
+  const podium = board.filter((r) => r.points > 0).length >= 3 ? board.slice(0, 3) : null;
+  const listRows = podium ? board.slice(3) : board;
+
   const hero = (
     <View style={styles.hero}>
       {!!challenge.description && <ThemedText type="small">{challenge.description}</ThemedText>}
@@ -294,13 +301,7 @@ export default function ChallengeScreen() {
             </View>
           </Pressable>
         </View>
-        {status.state === 'active' && (
-          <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-            <View
-              style={[styles.fill, { width: `${Math.round(status.progress * 100)}%`, backgroundColor: theme.tint }]}
-            />
-          </View>
-        )}
+        {status.state === 'active' && <ProgressBar value={status.progress} />}
         {rules.map((rule) => (
           <ThemedText key={rule} type="caption" themeColor="textSecondary">
             {rule}
@@ -308,7 +309,7 @@ export default function ChallengeScreen() {
         ))}
       </View>
       {!!challenge.stake && (
-        <View style={[styles.stake, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}>
+        <View style={[styles.stake, { backgroundColor: theme.tintSoft, backgroundImage: soft, borderColor: theme.tint }]}>
           <ThemedText style={styles.stakeEmoji}>🎲</ThemedText>
           <View style={styles.flex}>
             <ThemedText type="caption" themeColor="tint">
@@ -325,6 +326,15 @@ export default function ChallengeScreen() {
           userId={userId}
           onOpen={openProfile}
           onNudge={confirmNudge}
+        />
+      )}
+      {podium && (
+        <Podium
+          top={podium}
+          scoring={challenge.scoring}
+          userId={userId}
+          onOpen={openProfile}
+          onLongPress={isOwner ? (row) => row.user_id !== userId && confirmRemove(row) : undefined}
         />
       )}
       {isOwner && board.length > 1 && (
@@ -365,7 +375,7 @@ export default function ChallengeScreen() {
 
       {tab === 'ranking' && (
         <FlatList
-          data={board}
+          data={listRows}
           keyExtractor={(r) => r.user_id}
           contentContainerStyle={styles.list}
           ListHeaderComponent={hero}
@@ -455,15 +465,6 @@ const styles = StyleSheet.create({
   mono: {
     fontFamily: 'monospace',
     letterSpacing: 1,
-  },
-  track: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 3,
   },
   stake: {
     flexDirection: 'row',

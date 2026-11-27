@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ProgressBar } from '@/components/progress-bar';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,6 +22,7 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeSummary }) {
   const status = challengeStatus(challenge.start_date, challenge.end_date);
   const ended = status.state === 'ended';
   const unit = scoringInfo(challenge.scoring).unit;
+  const dot = { active: theme.success, upcoming: theme.accent, ended: theme.textSecondary }[status.state];
 
   return (
     <Pressable
@@ -30,46 +32,58 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeSummary }) {
         {
           backgroundColor: theme.backgroundElement,
           borderColor: theme.cardBorder,
-          opacity: pressed ? 0.85 : ended ? 0.7 : 1,
+          opacity: ended ? 0.75 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
       <View style={styles.top}>
-        <View style={styles.flex}>
-          <ThemedText type="heading" numberOfLines={1}>
-            {challenge.name}
-          </ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {formatRange(challenge.start_date, challenge.end_date)} · {statusLabel(status)}
-          </ThemedText>
+        <View style={[styles.status, { backgroundColor: theme.background, borderColor: theme.border }]}>
+          <View style={[styles.dot, { backgroundColor: dot }]} />
+          <ThemedText type="caption">{statusLabel(status)}</ThemedText>
         </View>
-        <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+        <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+      </View>
+
+      <View style={styles.titles}>
+        <ThemedText type="heading" style={styles.name} numberOfLines={1}>
+          {challenge.name}
+        </ThemedText>
+        <ThemedText type="caption" themeColor="textSecondary">
+          {formatRange(challenge.start_date, challenge.end_date)} · pontua por {scoringInfo(challenge.scoring).label.toLowerCase()}
+        </ThemedText>
+      </View>
+
+      <View style={[styles.stats, { borderColor: theme.border }]}>
+        <Stat
+          value={challenge.my_rank ? rankLabel(challenge.my_rank) : '–'}
+          label={challenge.my_rank ? 'sua posição' : 'sem pontos'}
+        />
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
+        <Stat value={String(challenge.my_points)} label={unit} />
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
+        <Stat value={String(challenge.member_count)} label="na galera" />
       </View>
 
       {status.state === 'active' && (
-        <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-          <View style={[styles.fill, { width: `${Math.round(status.progress * 100)}%`, backgroundColor: theme.tint }]} />
+        <View style={styles.progress}>
+          <ProgressBar value={status.progress} style={styles.flex} />
+          <ThemedText type="caption" themeColor="textSecondary">
+            {Math.round(status.progress * 100)}%
+          </ThemedText>
         </View>
       )}
-
-      <View style={styles.stats}>
-        <Stat icon="people" text={`${challenge.member_count}`} />
-        <Stat
-          icon="podium"
-          text={challenge.my_rank ? `${rankLabel(challenge.my_rank)} lugar` : 'Sem pontos ainda'}
-        />
-        <Stat icon="flame" text={`${challenge.my_points} ${unit}`} />
-      </View>
     </Pressable>
   );
 }
 
-function Stat({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
-  const theme = useTheme();
+function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.stat}>
-      <Ionicons name={icon} size={15} color={theme.textSecondary} />
-      <ThemedText type="caption" themeColor="textSecondary">
-        {text}
+      <ThemedText type="subtitle" style={styles.statValue}>
+        {value}
+      </ThemedText>
+      <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
+        {label}
       </ThemedText>
     </View>
   );
@@ -77,7 +91,7 @@ function Stat({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['nam
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Radius.lg,
+    borderRadius: Radius.lg + 2,
     borderWidth: 1,
     padding: Spacing.three,
     gap: Spacing.three,
@@ -85,28 +99,55 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + 2,
+    paddingHorizontal: Spacing.two + 2,
+    paddingVertical: 3,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  titles: {
+    gap: 2,
+  },
+  name: {
+    fontSize: 19,
+    lineHeight: 24,
+  },
+  stats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: Spacing.two + 2,
+  },
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 1,
+  },
+  statValue: {
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  divider: {
+    width: StyleSheet.hairlineWidth,
+    alignSelf: 'stretch',
+  },
+  progress: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.two,
   },
   flex: {
     flex: 1,
-    gap: 2,
-  },
-  track: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-  stats: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-  },
-  stat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
   },
 });

@@ -1,10 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ComponentProps } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useGradients, useTheme } from '@/hooks/use-theme';
 import { computeAchievements } from '@/lib/achievements';
 import { fetchChampionCount, fetchMyStats, type MyStats } from '@/lib/api';
 import { addDays, currentStreak, toISODate } from '@/lib/dates';
@@ -14,6 +15,7 @@ const HEATMAP_WEEKS = 10;
 /** Números, mapa das últimas semanas e conquistas de um usuário (eu ou um amigo) */
 export function ProfileStats({ userId }: { userId: string }) {
   const theme = useTheme();
+  const { brand } = useGradients();
   const [stats, setStats] = useState<MyStats | null>(null);
   const [championCount, setChampionCount] = useState(0);
   const today = toISODate();
@@ -37,10 +39,10 @@ export function ProfileStats({ userId }: { userId: string }) {
   return (
     <>
       <View style={styles.statsGrid}>
-        <StatBox emoji="🔥" value={stats ? currentStreak(stats.dates) : '–'} label="dias seguidos" />
-        <StatBox emoji="📅" value={stats?.days ?? '–'} label="dias treinados" />
-        <StatBox emoji="✅" value={stats?.checkins ?? '–'} label="treinos pagos" />
-        <StatBox emoji="⏱" value={stats ? Math.round(stats.minutes / 60) : '–'} label="horas de treino" />
+        <StatBox icon="flame" value={stats ? currentStreak(stats.dates) : '–'} label="dias seguidos" />
+        <StatBox icon="calendar" value={stats?.days ?? '–'} label="dias treinados" />
+        <StatBox icon="checkmark-done" value={stats?.checkins ?? '–'} label="treinos pagos" />
+        <StatBox icon="time" value={stats ? Math.round(stats.minutes / 60) : '–'} label="horas de treino" />
       </View>
 
       <View style={[styles.section, card]}>
@@ -56,7 +58,9 @@ export function ProfileStats({ userId }: { userId: string }) {
                     key={day}
                     style={[
                       styles.heatCell,
-                      { backgroundColor: trainedDays.has(date) ? theme.tint : theme.backgroundSelected },
+                      trainedDays.has(date)
+                        ? { backgroundColor: theme.tint, backgroundImage: brand }
+                        : { backgroundColor: theme.backgroundSelected },
                     ]}
                   />
                 );
@@ -111,12 +115,24 @@ export function ProfileStats({ userId }: { userId: string }) {
   );
 }
 
-function StatBox({ emoji, value, label }: { emoji: string; value: number | string; label: string }) {
+function StatBox({
+  icon,
+  value,
+  label,
+}: {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  value: number | string;
+  label: string;
+}) {
   const theme = useTheme();
   return (
     <View style={[styles.statBox, { backgroundColor: theme.backgroundElement, borderColor: theme.cardBorder }]}>
-      <ThemedText style={styles.statEmoji}>{emoji}</ThemedText>
-      <ThemedText type="subtitle">{value}</ThemedText>
+      <View style={[styles.statIcon, { backgroundColor: theme.tintSoft }]}>
+        <Ionicons name={icon} size={18} color={theme.tint} />
+      </View>
+      <ThemedText type="subtitle" style={styles.statValue}>
+        {value}
+      </ThemedText>
       <ThemedText type="caption" themeColor="textSecondary">
         {label}
       </ThemedText>
@@ -137,9 +153,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: Spacing.three,
   },
-  statEmoji: {
-    fontSize: 22,
-    lineHeight: 28,
+  statIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.two,
+  },
+  statValue: {
+    fontSize: 26,
+    lineHeight: 32,
   },
   section: {
     borderRadius: Radius.lg,

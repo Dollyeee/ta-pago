@@ -155,8 +155,12 @@ export default function ProfileScreen() {
         style={{ backgroundColor: theme.background }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.four }]}>
         <View style={styles.identity}>
+          <View
+            pointerEvents="none"
+            style={[styles.halo, { backgroundImage: `radial-gradient(circle, ${theme.tint}55 0%, transparent 65%)` }]}
+          />
           <Pressable onPress={askAvatarSource} accessibilityRole="button" accessibilityLabel="Trocar foto">
-            <Avatar name={displayName} path={profile?.avatar_path} size={96} />
+            <Avatar name={displayName} path={profile?.avatar_path} size={104} ring={theme.tint} />
             <View style={[styles.cameraBadge, { backgroundColor: theme.tint, borderColor: theme.background }]}>
               {uploading ? (
                 <ActivityIndicator size="small" color={theme.onTint} />
@@ -345,6 +349,13 @@ const styles = StyleSheet.create({
   identity: {
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  halo: {
+    position: 'absolute',
+    top: -70,
+    width: 260,
+    height: 260,
+    alignSelf: 'center',
   },
   cameraBadge: {
     position: 'absolute',

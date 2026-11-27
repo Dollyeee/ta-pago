@@ -4,7 +4,7 @@ import { Avatar } from '@/components/avatar';
 import { rankLabel } from '@/components/challenge-card';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useGradients, useTheme } from '@/hooks/use-theme';
 import { scoringInfo } from '@/lib/activities';
 import type { LeaderboardRow as Row, Scoring } from '@/lib/types';
 
@@ -18,6 +18,7 @@ type Props = {
 
 export function LeaderboardRow({ row, scoring, isMe, onPress, onLongPress }: Props) {
   const theme = useTheme();
+  const { soft } = useGradients();
   const medal = row.points > 0 && row.rank <= 3;
 
   return (
@@ -29,13 +30,20 @@ export function LeaderboardRow({ row, scoring, isMe, onPress, onLongPress }: Pro
         styles.row,
         {
           backgroundColor: isMe ? theme.tintSoft : theme.backgroundElement,
+          backgroundImage: isMe ? soft : undefined,
           borderColor: isMe ? theme.tint : theme.cardBorder,
           opacity: pressed ? 0.85 : 1,
         },
       ]}>
-      <ThemedText style={[styles.rank, medal && styles.medal]} themeColor="textSecondary">
-        {row.points > 0 ? rankLabel(row.rank) : '–'}
-      </ThemedText>
+      {medal ? (
+        <ThemedText style={[styles.rank, styles.medal]}>{rankLabel(row.rank)}</ThemedText>
+      ) : (
+        <View style={[styles.rankBadge, { backgroundColor: theme.backgroundSelected }]}>
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.rankNumber}>
+            {row.points > 0 ? row.rank : '–'}
+          </ThemedText>
+        </View>
+      )}
       <Avatar name={row.display_name} path={row.avatar_path} size={40} />
       <View style={styles.info}>
         <ThemedText type="smallBold" numberOfLines={1}>
@@ -75,6 +83,17 @@ const styles = StyleSheet.create({
   medal: {
     fontSize: 24,
     lineHeight: 30,
+  },
+  rankBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rankNumber: {
+    fontWeight: 800,
+    fontSize: 13,
   },
   info: {
     flex: 1,

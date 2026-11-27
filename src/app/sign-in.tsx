@@ -65,7 +65,15 @@ export default function SignInScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: theme.background }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[
+        styles.flex,
+        {
+          backgroundColor: theme.background,
+          backgroundImage: `radial-gradient(circle at 20% 0%, ${theme.tint}40 0%, transparent 55%), radial-gradient(circle at 100% 100%, ${theme.accent}26 0%, transparent 50%)`,
+        },
+      ]}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -74,9 +82,14 @@ export default function SignInScreen() {
         ]}>
         <View style={styles.hero}>
           <Image source={require('../../assets/images/splash-icon.png')} style={styles.logo} contentFit="contain" />
-          <ThemedText type="title">Tá Pago</ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.center}>
-            Treinou? Posta. Não treinou? Vai ser cobrado. 👀
+          <ThemedText type="title" style={styles.brand}>
+            Tá Pago
+          </ThemedText>
+          <ThemedText type="heading" style={styles.center}>
+            Treinou? Posta.{'\n'}
+            <ThemedText type="heading" themeColor="tint">
+              Não treinou? Vai ser cobrado. 👀
+            </ThemedText>
           </ThemedText>
         </View>
 
@@ -159,6 +172,10 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
+  },
+  brand: {
+    fontSize: 40,
+    lineHeight: 46,
   },
   form: {
     gap: Spacing.three,
