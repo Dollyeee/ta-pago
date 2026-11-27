@@ -12,7 +12,7 @@ Pague o treino com foto, suba no ranking ao vivo e cobre quem ainda tá devendo 
 
 [English](README.md) · Português · [Site](https://dollyeee.github.io/ta-pago/)
 
-<img src="docs/img/telas.png" width="900" alt="Telas do Tá Pago: a lista de desafios, um desafio com a barra de hoje e o ranking, o feed com fotos dos treinos e o chat do desafio">
+<img src="docs/img/telas.png" width="900" alt="Telas do Tá Pago: o início com o cartão de hoje e a semana, um desafio com a barra de hoje e o pódio, o feed com fotos dos treinos e o chat do desafio">
 
 </div>
 

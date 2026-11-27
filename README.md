@@ -12,7 +12,7 @@ Check in with a photo, climb a live leaderboard, and nudge whoever still owes to
 
 English · [Português](README.pt-BR.md) · [Website](https://dollyeee.github.io/ta-pago/)
 
-<img src="docs/img/telas.png" width="900" alt="Tá Pago screens: the challenge list, a challenge with today's bar and the leaderboard, the feed with workout photos and the challenge chat">
+<img src="docs/img/telas.png" width="900" alt="Tá Pago screens: the home with today's card and the week, a challenge with today's bar and the podium, the feed with workout photos and the challenge chat">
 
 </div>
 
