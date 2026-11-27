@@ -8,6 +8,7 @@
 Check in with a photo, climb a live leaderboard, and nudge whoever still owes today's workout.
 
 [![Download for Android](https://img.shields.io/github/v/release/Dollyeee/ta-pago?label=Download%20for%20Android&style=for-the-badge&color=9d4dff)](https://github.com/Dollyeee/ta-pago/releases/latest)
+[![Open on iPhone](https://img.shields.io/badge/iPhone-Open%20the%20web%20app-c7a4ff?style=for-the-badge)](https://dollyeee.github.io/ta-pago/app/)
 
 English · [Português](README.pt-BR.md) · [Website](https://dollyeee.github.io/ta-pago/)
 
@@ -38,6 +39,8 @@ English · [Português](README.pt-BR.md) · [Website](https://dollyeee.github.io
 
 1. **Download** `TaPago-x.y.z.apk` from [Releases](https://github.com/Dollyeee/ta-pago/releases/latest) on your Android phone, or send the link over WhatsApp.
    > Since the app isn't on the Play Store, Android asks to allow installing apps from your browser or WhatsApp. Allow it once and tap **Install**.
+
+   **On iPhone:** open [dollyeee.github.io/ta-pago/app](https://dollyeee.github.io/ta-pago/app/) in Safari, tap **Share › Add to Home Screen** and open it from the new icon.
 2. **Create your account** with a name, email and password.
 3. **Create a challenge** and share the code, or join one with the code a friend sent you.
 4. Every time you train, tap **Pagar o treino** (pay the workout). That's it: it's paid.
@@ -61,7 +64,7 @@ Yes. It's an app made for a group of friends, with no ads and nothing to buy.
 <details>
 <summary><b>Does it work on iPhone?</b></summary>
 
-Not yet: the APK only installs on Android (8.0 or newer). The code already runs on iOS, but distributing it needs a paid Apple developer account.
+Yes, as a web app: open [dollyeee.github.io/ta-pago/app](https://dollyeee.github.io/ta-pago/app/) in Safari and tap **Share › Add to Home Screen**. It opens full screen, gets notifications (iOS 16.4 or newer) and uses the same account as Android. Only the smartwatch import is Android-only. It also runs in any browser on a computer.
 </details>
 
 <details>
@@ -90,6 +93,6 @@ On the login screen, tap **Esqueci minha senha** (forgot my password). A 6-digit
 
 ## How it works
 
-The app is built with Expo (React Native) and Expo Router. The backend is Supabase: Postgres with row-level security deciding who sees what, Realtime to update every phone, Storage for the photos and Auth for accounts. Notifications are sent by the database itself, with triggers that call Expo's push service (Firebase Cloud Messaging on Android) and a scheduled job for the 8 pm reminder. The APK is built with EAS Build and updates arrive through EAS Update.
+The app is built with Expo (React Native) and Expo Router. The backend is Supabase: Postgres with row-level security deciding who sees what, Realtime to update every phone, Storage for the photos and Auth for accounts. Notifications are sent by the database itself, with triggers that call Expo's push service (Firebase Cloud Messaging on Android) and a scheduled job for the 8 pm reminder. The APK is built with EAS Build and updates arrive through EAS Update. The iPhone version is the same code exported for the web, hosted on GitHub Pages, with notifications through Web Push sent by a Supabase Edge Function.
 
 Every feature in detail, and how to set up your own backend and build the app, is in the [LEIA-ME](LEIA-ME.md) (in Portuguese). What changed in each version is under [Releases](https://github.com/Dollyeee/ta-pago/releases).

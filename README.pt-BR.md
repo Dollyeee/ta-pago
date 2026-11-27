@@ -8,6 +8,7 @@
 Pague o treino com foto, suba no ranking ao vivo e cobre quem ainda tá devendo o treino de hoje.
 
 [![Baixar para Android](https://img.shields.io/github/v/release/Dollyeee/ta-pago?label=Baixar%20para%20Android&style=for-the-badge&color=9d4dff)](https://github.com/Dollyeee/ta-pago/releases/latest)
+[![Abrir no iPhone](https://img.shields.io/badge/iPhone-Abrir%20o%20web%20app-c7a4ff?style=for-the-badge)](https://dollyeee.github.io/ta-pago/app/)
 
 [English](README.md) · Português · [Site](https://dollyeee.github.io/ta-pago/)
 
@@ -36,6 +37,8 @@ Pague o treino com foto, suba no ranking ao vivo e cobre quem ainda tá devendo 
 
 1. **Baixe** o `TaPago-x.y.z.apk` em [Releases](https://github.com/Dollyeee/ta-pago/releases/latest) pelo celular Android, ou mande o link no WhatsApp.
    > Como o app não está na Play Store, o Android pede pra permitir instalar apps pelo navegador ou pelo WhatsApp. Permita uma vez e toque em **Instalar**.
+
+   **No iPhone:** abra [dollyeee.github.io/ta-pago/app](https://dollyeee.github.io/ta-pago/app/) no Safari, toque em **Compartilhar › Adicionar à Tela de Início** e abra pelo ícone novo.
 2. **Crie sua conta** com nome, email e senha.
 3. **Crie um desafio** e mande o código, ou entre num com o código que um amigo te mandou.
 4. Toda vez que treinar, toque em **Pagar o treino**. Pronto: tá pago.
@@ -59,7 +62,7 @@ Vá em **Perfil › Tema** e escolha. Muda na hora e só no seu celular: cada am
 <details>
 <summary><b>Funciona no iPhone?</b></summary>
 
-Ainda não: o APK só instala no Android (8.0 ou mais novo). O código já roda no iOS, mas distribuir exige uma conta paga de desenvolvedor da Apple.
+Funciona, como web app: abra [dollyeee.github.io/ta-pago/app](https://dollyeee.github.io/ta-pago/app/) no Safari e toque em **Compartilhar › Adicionar à Tela de Início**. Ele abre em tela cheia, recebe notificação (iOS 16.4 ou mais novo) e usa a mesma conta do Android. Só a importação do relógio é exclusiva do Android. No computador ele também abre em qualquer navegador.
 </details>
 
 <details>
@@ -88,6 +91,6 @@ Na tela de login, toque em **Esqueci minha senha**. Chega um código de 6 dígit
 
 ## Como funciona
 
-O app é feito com Expo (React Native) e Expo Router. O backend é o Supabase: Postgres com regras de acesso por linha decidindo quem vê o quê, Realtime pra atualizar todos os celulares, Storage pras fotos e Auth pras contas. Quem manda as notificações é o próprio banco, com gatilhos que chamam o serviço de push da Expo (Firebase Cloud Messaging no Android) e uma tarefa agendada pro lembrete das 20h. O APK é gerado pelo EAS Build e as atualizações chegam pelo EAS Update.
+O app é feito com Expo (React Native) e Expo Router. O backend é o Supabase: Postgres com regras de acesso por linha decidindo quem vê o quê, Realtime pra atualizar todos os celulares, Storage pras fotos e Auth pras contas. Quem manda as notificações é o próprio banco, com gatilhos que chamam o serviço de push da Expo (Firebase Cloud Messaging no Android) e uma tarefa agendada pro lembrete das 20h. O APK é gerado pelo EAS Build e as atualizações chegam pelo EAS Update. A versão de iPhone é o mesmo código exportado pra web, hospedado no GitHub Pages, com notificações por Web Push enviadas por uma Edge Function do Supabase.
 
 Tudo em detalhe, e como montar o seu próprio backend e gerar o app, está no [LEIA-ME](LEIA-ME.md). O que mudou em cada versão fica em [Releases](https://github.com/Dollyeee/ta-pago/releases).

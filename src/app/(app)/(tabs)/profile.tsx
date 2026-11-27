@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -83,10 +83,16 @@ export default function ProfileScreen() {
     try {
       await updateProfile(userId, { [key]: value });
       await refreshProfile();
-      if (value && push.status !== 'granted') await push.enable();
+      // no web o pedido de permissão só pode sair direto de um toque (botão "Ativar notificações")
+      if (value && push.status !== 'granted' && Platform.OS !== 'web') await push.enable();
     } catch (e) {
       Alert.alert('Não deu pra salvar', friendlyError(e));
     }
+  }
+
+  function enableNotifications() {
+    // sem await antes: no iPhone o pedido de permissão só aparece dentro do toque
+    push.enable().catch((e) => Alert.alert('Não deu pra ativar', friendlyError(e)));
   }
 
   async function checkUpdate() {
@@ -190,17 +196,36 @@ export default function ProfileScreen() {
         <View style={[styles.section, card]}>
           <ThemedText type="smallBold">Notificações</ThemedText>
           {push.status === 'denied' && (
-            <Pressable onPress={push.openSettings} style={[styles.warning, { borderColor: theme.danger }]}>
+            <Pressable
+              onPress={push.openSettings}
+              disabled={Platform.OS === 'web'}
+              style={[styles.warning, { borderColor: theme.danger }]}>
               <Ionicons name="notifications-off" size={18} color={theme.danger} />
               <ThemedText type="caption" style={styles.flex}>
-                As notificações estão bloqueadas no celular. Toque aqui pra liberar nas configurações.
+                {Platform.OS === 'web'
+                  ? 'As notificações estão bloqueadas pra esse site. Libera nas configurações do navegador (no iPhone: Ajustes › Notificações › Tá Pago).'
+                  : 'As notificações estão bloqueadas no celular. Toque aqui pra liberar nas configurações.'}
               </ThemedText>
             </Pressable>
           )}
+          {push.status === 'needs-install' && (
+            <View style={[styles.warning, { borderColor: theme.tint }]}>
+              <Ionicons name="share-outline" size={18} color={theme.tint} />
+              <ThemedText type="caption" style={styles.flex}>
+                Pra receber notificação no iPhone, põe o Tá Pago na Tela de Início: no Safari, toca em Compartilhar e
+                depois em “Adicionar à Tela de Início”. Aí é só abrir por lá e ativar aqui.
+              </ThemedText>
+            </View>
+          )}
           {push.status === 'unavailable' && (
             <ThemedText type="caption" themeColor="textSecondary">
-              Notificações só funcionam no app instalado pelo APK.
+              {Platform.OS === 'web'
+                ? 'Esse navegador não recebe notificações. No iPhone precisa do iOS 16.4 ou mais novo.'
+                : 'Notificações só funcionam no app instalado pelo APK.'}
             </ThemedText>
+          )}
+          {Platform.OS === 'web' && push.status === 'undetermined' && (
+            <Button title="Ativar notificações" icon="notifications" size="sm" onPress={enableNotifications} />
           )}
           <SwitchRow
             title="Atividade da galera"
@@ -231,17 +256,20 @@ export default function ProfileScreen() {
           <ThemedText type="smallBold">Sobre o app</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
             Versão {Constants.expoConfig?.version ?? '?'}
+            {Platform.OS === 'web' ? ' · web (atualiza sozinha)' : ''}
             {Updates.updateId ? ` · atualização ${Updates.updateId.slice(0, 8)}` : ''}
             {Updates.channel ? ` · canal ${Updates.channel}` : ''}
           </ThemedText>
-          <Button
-            title="Procurar atualização"
-            icon="refresh"
-            variant="secondary"
-            size="sm"
-            onPress={checkUpdate}
-            loading={checkingUpdate}
-          />
+          {Platform.OS !== 'web' && (
+            <Button
+              title="Procurar atualização"
+              icon="refresh"
+              variant="secondary"
+              size="sm"
+              onPress={checkUpdate}
+              loading={checkingUpdate}
+            />
+          )}
         </View>
 
         <Button title="Sair da conta" variant="danger" icon="log-out-outline" onPress={confirmSignOut} />

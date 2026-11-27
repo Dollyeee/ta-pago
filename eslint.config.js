@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // docs/app é o web app já compilado; a Edge Function roda no Deno
+    ignores: ['dist/*', 'dist-web/*', 'docs/**', 'supabase/functions/**'],
   },
 ]);

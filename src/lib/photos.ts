@@ -1,7 +1,7 @@
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { PHOTOS_BUCKET, supabase } from '@/lib/supabase';
 
@@ -47,7 +47,9 @@ export async function uploadPhoto(photo: PickedPhoto, userId: string, prefix = '
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7 });
 
-  const data = await new File(saved.uri).arrayBuffer();
+  // no navegador a foto é um endereço blob:/data:, que o expo-file-system não lê
+  const data =
+    Platform.OS === 'web' ? await (await fetch(saved.uri)).arrayBuffer() : await new File(saved.uri).arrayBuffer();
   const path = `${userId}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
 
   const { error } = await supabase.storage

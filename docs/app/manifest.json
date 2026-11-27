@@ -1,0 +1,18 @@
+{
+  "name": "Tá Pago",
+  "short_name": "Tá Pago",
+  "description": "Desafios de treino com a galera. Treinou? Posta. Não treinou? Vai ser cobrado.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0A14",
+  "theme_color": "#0D0A14",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

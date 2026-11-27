@@ -45,68 +45,72 @@ export function ChallengeChat({ challengeId, userId, messages, onSent }: Props) 
 
   return (
     <View style={styles.flex}>
-      <FlatList
-        inverted
-        data={messages}
-        keyExtractor={(m) => m.id}
-        contentContainerStyle={styles.list}
-        keyboardShouldPersistTaps="handled"
-        renderItem={({ item, index }) => {
-          if (item.kind === 'nudge') {
-            const author = item.user_id === userId ? 'Você' : (item.author?.display_name ?? 'Alguém');
-            const target = item.target_id === userId ? 'você' : (item.target?.display_name ?? 'alguém');
+      {/* Fora da lista: dentro de uma FlatList invertida o aviso de vazio aparece de ponta-cabeça */}
+      {messages.length === 0 ? (
+        <View style={styles.empty}>
+          <EmptyState emoji="💬" title="Chat tá parado" message="Manda a primeira e começa a resenha." />
+        </View>
+      ) : (
+        <FlatList
+          inverted
+          data={messages}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item, index }) => {
+            if (item.kind === 'nudge') {
+              const author = item.user_id === userId ? 'Você' : (item.author?.display_name ?? 'Alguém');
+              const target = item.target_id === userId ? 'você' : (item.target?.display_name ?? 'alguém');
+              return (
+                <View style={[styles.nudge, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}>
+                  <ThemedText type="caption" style={styles.nudgeText}>
+                    👉 <ThemedText type="caption" style={styles.bold}>{author}</ThemedText> cobrou{' '}
+                    <ThemedText type="caption" style={styles.bold}>{target}</ThemedText>: paga o treino! ·{' '}
+                    {formatTime(item.created_at)}
+                  </ThemedText>
+                </View>
+              );
+            }
+            const mine = item.user_id === userId;
+            // a lista é invertida: a mensagem "anterior" na tela é a próxima do array
+            const previous = messages[index + 1];
+            const grouped = previous?.kind === 'text' && previous.user_id === item.user_id;
             return (
-              <View style={[styles.nudge, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}>
-                <ThemedText type="caption" style={styles.nudgeText}>
-                  👉 <ThemedText type="caption" style={styles.bold}>{author}</ThemedText> cobrou{' '}
-                  <ThemedText type="caption" style={styles.bold}>{target}</ThemedText>: paga o treino! ·{' '}
-                  {formatTime(item.created_at)}
-                </ThemedText>
+              <View style={[styles.row, mine && styles.rowMine, !grouped && styles.rowGap]}>
+                {!mine && (
+                  <Pressable
+                    style={styles.avatarSlot}
+                    disabled={grouped}
+                    accessibilityLabel={`Perfil de ${item.author?.display_name ?? 'alguém'}`}
+                    onPress={() => router.push({ pathname: '/user/[id]', params: { id: item.user_id } })}>
+                    {!grouped && (
+                      <Avatar name={item.author?.display_name ?? '?'} path={item.author?.avatar_path} size={30} />
+                    )}
+                  </Pressable>
+                )}
+                <View
+                  style={[
+                    styles.bubble,
+                    { backgroundColor: mine ? theme.tint : theme.backgroundElement },
+                    mine ? styles.bubbleMine : styles.bubbleOther,
+                  ]}>
+                  {!mine && !grouped && (
+                    <ThemedText type="caption" themeColor="tint">
+                      {item.author?.display_name}
+                    </ThemedText>
+                  )}
+                  <ThemedText style={{ color: mine ? theme.onTint : theme.text }}>{item.content}</ThemedText>
+                  <ThemedText
+                    type="caption"
+                    style={[styles.time, { color: mine ? theme.onTint : theme.textSecondary }]}>
+                    {timeAgo(item.created_at) === 'agora' ? 'agora' : formatTime(item.created_at)}
+                  </ThemedText>
+                </View>
               </View>
             );
-          }
-          const mine = item.user_id === userId;
-          // a lista é invertida: a mensagem "anterior" na tela é a próxima do array
-          const previous = messages[index + 1];
-          const grouped = previous?.kind === 'text' && previous.user_id === item.user_id;
-          return (
-            <View style={[styles.row, mine && styles.rowMine, !grouped && styles.rowGap]}>
-              {!mine && (
-                <Pressable
-                  style={styles.avatarSlot}
-                  disabled={grouped}
-                  accessibilityLabel={`Perfil de ${item.author?.display_name ?? 'alguém'}`}
-                  onPress={() => router.push({ pathname: '/user/[id]', params: { id: item.user_id } })}>
-                  {!grouped && (
-                    <Avatar name={item.author?.display_name ?? '?'} path={item.author?.avatar_path} size={30} />
-                  )}
-                </Pressable>
-              )}
-              <View
-                style={[
-                  styles.bubble,
-                  { backgroundColor: mine ? theme.tint : theme.backgroundElement },
-                  mine ? styles.bubbleMine : styles.bubbleOther,
-                ]}>
-                {!mine && !grouped && (
-                  <ThemedText type="caption" themeColor="tint">
-                    {item.author?.display_name}
-                  </ThemedText>
-                )}
-                <ThemedText style={{ color: mine ? theme.onTint : theme.text }}>{item.content}</ThemedText>
-                <ThemedText
-                  type="caption"
-                  style={[styles.time, { color: mine ? theme.onTint : theme.textSecondary }]}>
-                  {timeAgo(item.created_at) === 'agora' ? 'agora' : formatTime(item.created_at)}
-                </ThemedText>
-              </View>
-            </View>
-          );
-        }}
-        ListEmptyComponent={
-          <EmptyState emoji="💬" title="Chat tá parado" message="Manda a primeira e começa a resenha." />
-        }
-      />
+          }}
+        />
+      )}
       <View
         style={[
           styles.inputBar,
@@ -141,6 +145,11 @@ const styles = StyleSheet.create({
   list: {
     padding: Spacing.three,
     flexGrow: 1,
+  },
+  empty: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: Spacing.three,
   },
   row: {
     flexDirection: 'row',

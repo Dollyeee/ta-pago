@@ -8,7 +8,7 @@ App de desafios de treino entre amigos ("treinou? posta; não treinou? vai ser c
 
 - **App:** Expo SDK 58 (React Native), roteamento com Expo Router
 - **Backend:** Supabase (login, banco Postgres, fotos, tempo real)
-- **Distribuição:** APK gerado pelo EAS Build, mandado pelo WhatsApp
+- **Distribuição:** APK gerado pelo EAS Build, mandado pelo WhatsApp; no iPhone, web app em [dollyeee.github.io/ta-pago/app](https://dollyeee.github.io/ta-pago/app/) (GitHub Pages)
 - **Atualizações automáticas:** EAS Update (mudanças de tela e lógica chegam sozinhas, sem reinstalar)
 
 ## O que o app faz
@@ -87,6 +87,8 @@ Na próxima vez que alguém abrir o app (ou voltar pra ele), a versão nova é b
 > O `eas update` **não lê o `.env`**: ele usa as variáveis guardadas na Expo (`npx eas-cli@latest env:list production`). A URL e a chave do Supabase já estão cadastradas lá. Se um dia elas mudarem, atualize o `.env` **e** a Expo:
 > `npx eas-cli@latest env:set production --name EXPO_PUBLIC_SUPABASE_URL --value "https://..." --visibility plaintext`
 
+> O `eas update` atualiza só o app Android. O web app (iPhone) é atualizado à parte: veja [Web app](#web-app-iphone-e-navegador).
+
 ### Quando precisa de um APK novo
 
 Atualizações automáticas só levam código JavaScript (telas e lógica). Você precisa gerar e mandar outro APK quando:
@@ -97,6 +99,36 @@ Atualizações automáticas só levam código JavaScript (telas e lógica). Voc�
 Nesses casos, aumente o `"version"` no `app.json` (ex.: `1.0.0` › `1.1.0`) antes do build. Isso impede que uma atualização feita pra versão nova chegue num APK antigo e quebre o app.
 
 ---
+
+## Web app (iPhone e navegador)
+
+O iPhone usa o mesmo código, exportado pra web e publicado no GitHub Pages em `https://dollyeee.github.io/ta-pago/app/`. A pessoa abre no Safari e toca em **Compartilhar › Adicionar à Tela de Início**; dali em diante ele abre em tela cheia com o ícone do Tá Pago.
+
+**Publicar uma versão nova do web app:**
+
+```bash
+npm run web:build     # gera o app em docs/app
+git add docs && git commit -m "Web app: o que mudou" && git push
+```
+
+O GitHub Pages publica sozinho em um ou dois minutos, e quem abrir o app depois disso já pega a versão nova (o service worker não guarda nada em cache).
+
+**Como funciona:**
+
+- **Subpasta:** o site está em `/ta-pago/` e o app em `/ta-pago/app/`. O `app.config.js` liga o `experiments.baseUrl` só quando o build web define `EXPO_WEB_BASE_URL`, então o APK e o `eas update` não mudam. O `scripts/build-web.mjs` troca o `__BASE__` do `public/index.html` pela subpasta e cria o `docs/.nojekyll` (sem ele o Pages esconde a pasta `_expo`, onde fica o JavaScript).
+- **Links diretos:** o Pages não conhece as rotas do app. Um endereço como `/ta-pago/app/challenge/...` cai no `docs/404.html`, que manda pra raiz do app com `?__p=/rota`. O `public/index.html` põe a rota de volta no endereço, e o `src/lib/notifications.web.ts` navega pra ela quando a sessão termina de carregar.
+- **Arquivos só do web** (o Metro escolhe pelo final `.web.tsx`/`.web.ts`): `src/app/(app)/(tabs)/_layout.web.tsx` (barra de abas embaixo), `src/components/web-dialogs.web.tsx` (no navegador o `Alert.alert` do React Native não faz nada; ali ele vira um diálogo com o visual do tema, e o compartilhar copia o texto quando não existe `navigator.share`) e `src/lib/notifications.web.ts`.
+- **Ícones e manifesto:** `public/manifest.json`, `public/apple-touch-icon.png` e os `icon-*.png`.
+- **O que não tem no web:** a importação do Health Connect (só existe no Android).
+
+**Notificações no web (Web Push):**
+
+- O navegador assina o Web Push com a chave pública VAPID (`EXPO_PUBLIC_WEB_PUSH_PUBLIC_KEY` no `.env`) e a assinatura vai pra tabela `web_push_subscriptions` (RPC `register_web_push`).
+- O `public.push_to_users` manda as mensagens pro Expo (Android) e também pra Edge Function `web-push` (`supabase/functions/web-push`), que criptografa e entrega cada uma. Assinaturas que o serviço de push recusar (404/410) são apagadas sozinhas.
+- O banco acha a função e o segredo dela no Vault: `web_push_url` e `web_push_secret`. A função tem os segredos `WEB_PUSH_VAPID_KEYS` (o par de chaves em JWK) e `WEB_PUSH_SECRET` (o mesmo valor do Vault). A chave privada não fica no repositório.
+- No iPhone o Web Push só funciona com o app aberto pela Tela de Início e com iOS 16.4 ou mais novo. O pedido de permissão precisa sair direto de um toque, por isso o Perfil tem o botão **Ativar notificações**.
+- Deploy da função: `npx supabase@latest functions deploy web-push --remote=<ref> --no-verify-jwt --use-api`.
+- **Trocar as chaves VAPID:** gere um par P-256 novo, atualize `WEB_PUSH_VAPID_KEYS` (`npx supabase@latest secrets set --remote=<ref> ...`) e a chave pública no `.env`, e publique o web app. Cada navegador refaz a assinatura sozinho na próxima abertura em que a permissão já estiver dada.
 
 ## Notificações (Firebase)
 
@@ -119,7 +151,7 @@ O email grátis do Supabase **só entrega pra quem é da sua equipe no Supabase*
 
 ## Mudanças no banco
 
-`supabase/schema.sql` é o banco completo pra um projeto novo. Mudanças depois da primeira versão ficam também em `supabase/updates/` (ex.: `001-v1.1.sql`), pra rodar no SQL Editor de um banco que já existe.
+`supabase/schema.sql` é o banco completo pra um projeto novo. Mudanças depois da primeira versão ficam também em `supabase/updates/` (ex.: `001-v1.1.sql`, `003-web-push.sql`), pra rodar no SQL Editor de um banco que já existe. A `003` só liga o web push depois de criar os dois segredos no Vault (as instruções estão no começo do arquivo).
 
 ---
 
@@ -142,6 +174,13 @@ src/lib/photos.ts            câmera/galeria, redimensiona pra 1080px e envia
 src/hooks/use-realtime.ts    escuta mudanças no banco e recarrega a tela
 src/constants/theme.ts       os 13 temas (cores e fonte dos títulos)
 src/lib/notifications.ts     push: registro do celular e abrir a tela certa ao tocar
+src/lib/notifications.web.ts a mesma coisa no web app (Web Push)
+src/components/web-dialogs.web.tsx  alertas e compartilhar no navegador
+src/app/(app)/(tabs)/_layout.web.tsx  barra de abas do web app
+public/                      index.html, manifesto, ícones e service worker do web app
+scripts/build-web.mjs        gera o web app em docs/app
+supabase/functions/web-push/ Edge Function que entrega as notificações do web app
+docs/                        site do GitHub Pages (docs/app é o web app gerado)
 src/lib/health.ts            leitura dos treinos do Health Connect
 supabase/updates/            mudanças no banco depois da v1.0, pra rodar num banco existente
 ```
@@ -153,6 +192,7 @@ npx expo start          # roda o app em modo desenvolvimento
 npx tsc --noEmit        # checa os tipos
 npx expo lint           # lint
 npx expo-doctor         # confere dependências e configuração
+npm run web:build       # gera o web app (iPhone) em docs/app
 ```
 
 ## Limites do plano grátis
@@ -164,4 +204,4 @@ Os planos grátis do Supabase e da Expo sobram pra um grupo de amigos, mas confi
 
 ## E o iPhone?
 
-O APK só roda no Android. Pra iPhone é preciso uma conta Apple Developer (US$ 99/ano) e distribuir pelo TestFlight. O código já funciona no iOS: o comando seria `npx eas-cli@latest build --platform ios`.
+No iPhone o Tá Pago roda como web app (veja [Web app](#web-app-iphone-e-navegador)). Um app nativo de iPhone exigiria uma conta Apple Developer (US$ 99/ano) e distribuição pelo TestFlight; o código já funciona no iOS, e o comando seria `npx eas-cli@latest build --platform ios`.

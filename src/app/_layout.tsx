@@ -2,9 +2,10 @@ import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'exp
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, type PropsWithChildren } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 
 import { UpdateBanner } from '@/components/update-banner';
+import { WebDialogs } from '@/components/web-dialogs';
 import { Themes } from '@/constants/theme';
 import { useResolvedTheme } from '@/hooks/use-theme';
 import { usePushController } from '@/lib/notifications';
@@ -22,6 +23,7 @@ export default function RootLayout() {
           <SplashScreenController />
           <RootNavigator />
           <UpdateBanner />
+          <WebDialogs />
         </AppTheme>
       </SessionProvider>
     </ThemePreferenceProvider>
@@ -51,13 +53,16 @@ function AppTheme({ children }: PropsWithChildren) {
   }, [name, loadThemeFonts]);
 
   // Tema que força escuro também deixa escuros os pop-ups e menus nativos do Android
+  // (não existe no navegador)
   useEffect(() => {
-    Appearance.setColorScheme(forced ?? 'unspecified');
+    if (Platform.OS !== 'web') Appearance.setColorScheme(forced ?? 'unspecified');
   }, [forced]);
 
   // Fundo da janela atrás das telas (evita piscar branco nas transições)
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(palette.background).catch(() => {});
+    // web app: a barra do navegador (Android) acompanha o tema
+    if (Platform.OS === 'web') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.background);
   }, [palette.background]);
 
   return (

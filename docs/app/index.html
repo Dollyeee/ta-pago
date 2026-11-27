@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: ocupa a tela toda no iPhone (as margens seguras vêm do safe-area-context).
+         maximum-scale=1: o Safari não dá zoom sozinho quando a pessoa toca num campo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>Tá Pago</title>
+    <meta name="description" content="Desafios de treino com a galera. Treinou? Posta. Não treinou? Vai ser cobrado." />
+    <meta name="theme-color" content="#0D0A14" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Web app na Tela de Início do iPhone: tela cheia, nome e ícone do Tá Pago -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tá Pago" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- /ta-pago/app vira a subpasta do site no build (scripts/build-web.mjs) -->
+    <link rel="manifest" href="/ta-pago/app/manifest.json" />
+    <link rel="apple-touch-icon" href="/ta-pago/app/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/ta-pago/app/icon-192.png" />
+    <script>
+      // O GitHub Pages não conhece as rotas do app: o 404.html e as notificações mandam pra
+      // raiz com ?__p=/rota, e aqui a rota volta pro endereço antes do app carregar. Ela também
+      // fica guardada, porque enquanto a sessão carrega o app passa pela tela de entrar e a perde
+      // (src/lib/notifications.web.ts navega pra ela de novo).
+      (function () {
+        var p = new URLSearchParams(location.search).get('__p');
+        if (p && p.charAt(0) === '/' && p.charAt(1) !== '/') {
+          history.replaceState(null, '', '/ta-pago/app' + p);
+          try {
+            sessionStorage.setItem('ta-pago.rota', p);
+          } catch (e) {}
+        }
+      })();
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+        /* fundo do tema Cyberpunk enquanto o app carrega (evita o clarão branco) */
+        background-color: #0d0a14;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/ta-pago/app/favicon.ico"/><link rel="preload" href="/ta-pago/app/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
+<link rel="stylesheet" href="/ta-pago/app/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"></head>
+
+  <body>
+    <noscript>O Tá Pago precisa de JavaScript ligado pra funcionar.</noscript>
+    <div id="root"></div>
+  <script src="/ta-pago/app/_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js" defer></script><script src="/ta-pago/app/_expo/static/js/web/__common-be185ada6fb43dee3e160c369a7875d2.js" defer></script><script src="/ta-pago/app/_expo/static/js/web/entry-4646aefeea6c349d88e15f9367af2399.js" defer></script>
+</body>
+</html>

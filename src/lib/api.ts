@@ -396,6 +396,15 @@ export async function unregisterPushToken(token: string) {
   check(await supabase.rpc('unregister_push_token', { p_token: token }));
 }
 
+/** Web app: guarda a assinatura Web Push deste navegador */
+export async function registerWebPush(endpoint: string, p256dh: string, auth: string) {
+  check(await supabase.rpc('register_web_push', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }));
+}
+
+export async function unregisterWebPush(endpoint: string) {
+  check(await supabase.rpc('unregister_web_push', { p_endpoint: endpoint }));
+}
+
 /** Apaga as fotos da pessoa, depois a conta (os desafios que ela criou passam pra outro participante) */
 export async function deleteMyAccount(userId: string) {
   const bucket = supabase.storage.from(PHOTOS_BUCKET);

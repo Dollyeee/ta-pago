@@ -26,7 +26,8 @@ if (!pushUnavailable) {
   });
 }
 
-export type PushStatus = 'granted' | 'undetermined' | 'denied' | 'unavailable';
+/** 'needs-install' só acontece no web app (iPhone sem o app na Tela de Início); ver notifications.web.ts */
+export type PushStatus = 'granted' | 'undetermined' | 'denied' | 'unavailable' | 'needs-install';
 
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;

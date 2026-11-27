@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tá Pago · página não encontrada</title>
+    <meta name="theme-color" content="#0d0a14" />
+    <link rel="icon" type="image/png" href="/ta-pago/assets/favicon.png" />
+    <script>
+      // O web app (/ta-pago/app/) só existe como uma página: as rotas dele (/ta-pago/app/challenge/...)
+      // caem aqui e voltam pra raiz do app com a rota em ?__p=, que o app restaura ao abrir.
+      (function () {
+        var base = '/ta-pago/app';
+        var path = location.pathname;
+        if (path.indexOf(base + '/') === 0) {
+          var route = path.slice(base.length) + location.search + location.hash;
+          location.replace(base + '/?__p=' + encodeURIComponent(route));
+        }
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        background: radial-gradient(60% 50% at 20% 0%, rgba(157, 77, 255, 0.35), transparent), #0d0a14;
+        color: #ece6f5;
+        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 16px 0 8px;
+      }
+      p {
+        color: #a99dc2;
+        margin: 0 0 24px;
+      }
+      a {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #9d4dff, #ff4d9d);
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/ta-pago/assets/icone.png" width="72" height="72" alt="" style="border-radius: 16px" />
+      <h1>Essa página tá devendo 👀</h1>
+      <p>Não achamos o que você procurou.</p>
+      <a href="/ta-pago/">Voltar pro Tá Pago</a>
+    </main>
+  </body>
+</html>
