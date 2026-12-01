@@ -18,13 +18,14 @@ Pague o treino com foto, suba no ranking ao vivo e cobre quem ainda tá devendo 
 
 ## O que ele faz
 
-- **Desafios com a galera.** Você escolhe a duração e como pontua (dias treinados, treinos ou minutos). O convite é um código de 6 letras que vai direto pro WhatsApp.
+- **Desafios com a galera.** Você escolhe a duração e como pontua (dias treinados, treinos ou minutos). O convite é um link que abre o app já entrando no desafio (o código de 6 letras continua valendo).
 - **Pague o treino** com foto da câmera ou da galeria, a atividade e quanto tempo durou. O mesmo treino vale em todos os desafios em que você está. Também dá pra importar do relógio, do Google Fit ou do Samsung Health pelo Health Connect.
-- **Ranking ao vivo** com medalhas, que atualiza no celular de todo mundo assim que alguém posta.
+- **Ranking ao vivo** com pódio, que atualiza no celular de todo mundo assim que alguém posta. No fim do desafio: o resultado, quem paga a aposta, o resumo pra mandar no grupo e o botão de **revanche**.
 - **Barra de hoje:** mostra quem já pagou o treino do dia e quem tá devendo. Toque em quem tá devendo pra **cobrar**: a pessoa recebe uma notificação e a cobrança aparece no chat.
 - **Regras e aposta:** tempo mínimo de treino pra contar, no máximo um treino por dia e uma aposta do tipo *"quem perder paga o açaí da galera"*.
 - **Feed, reações, comentários e chat** em cada desafio, tudo em tempo real.
-- **Notificações** quando um amigo posta, comenta no seu treino, escreve no chat ou te cobra, e um lembrete às 20h se você ainda não treinou.
+- **Notificações** quando um amigo posta, comenta no seu treino, escreve no chat ou te cobra (cada cobrança vem com uma frase sorteada), um lembrete às 20h se você ainda não treinou e o resumo da semana no domingo, com o caloteiro da semana.
+- **Uma folga por semana** que não quebra a sequência, e ninguém pode te cobrar nesse dia.
 - **Perfil e conquistas:** sequência de dias, mapa das últimas 10 semanas, 11 conquistas pra desbloquear e o perfil dos amigos.
 - **13 temas**, 7 deles com fonte própria nos títulos.
 - **Se atualiza sozinho:** telas novas e correções chegam sem reinstalar.

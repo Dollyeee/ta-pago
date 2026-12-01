@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,11 +12,22 @@ import { RecentActivity } from '@/components/recent-activity';
 import { StatusBarScrim } from '@/components/status-bar-scrim';
 import { ThemedText } from '@/components/themed-text';
 import { TodayCard } from '@/components/today-card';
+import { WeekCard } from '@/components/week-card';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useRealtime } from '@/hooks/use-realtime';
 import { useTheme } from '@/hooks/use-theme';
-import { fetchFeed, fetchMyChallenges, fetchMyStats, friendlyError } from '@/lib/api';
-import { challengeStatus } from '@/lib/dates';
+import {
+  cancelRestDay,
+  fetchFeed,
+  fetchMyChallenges,
+  fetchMyStats,
+  fetchRestDays,
+  fetchWeekSummary,
+  friendlyError,
+  takeRestDay,
+  type WeekSummary,
+} from '@/lib/api';
+import { challengeStatus, toISODate } from '@/lib/dates';
 import type { ChallengeSummary, FeedItem } from '@/lib/types';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -34,6 +45,8 @@ export default function ChallengesScreen() {
   const insets = useSafeAreaInsets();
   const [challenges, setChallenges] = useState<ChallengeSummary[] | null>(null);
   const [dates, setDates] = useState<string[] | null>(null);
+  const [restDays, setRestDays] = useState<string[]>([]);
+  const [week, setWeek] = useState<WeekSummary | null>(null);
   const [recent, setRecent] = useState<FeedItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -45,6 +58,12 @@ export default function ChallengesScreen() {
       .catch(() => setDates((d) => d ?? []));
     fetchFeed()
       .then((f) => setRecent(f.items.slice(0, RECENT_COUNT)))
+      .catch(() => {});
+    fetchRestDays(userId)
+      .then(setRestDays)
+      .catch(() => {});
+    fetchWeekSummary()
+      .then(setWeek)
       .catch(() => {});
     try {
       const list = await fetchMyChallenges(userId);
@@ -65,7 +84,33 @@ export default function ChallengesScreen() {
       load();
     }, [load])
   );
-  useRealtime('home', [{ table: 'challenge_members' }, { table: 'checkins' }], load);
+  useRealtime('home', [{ table: 'challenge_members' }, { table: 'checkins' }, { table: 'rest_days' }], load);
+
+  function confirmRest() {
+    Alert.alert('Tirar folga hoje? 😴', 'Sua sequência não quebra e ninguém pode te cobrar hoje. Vale uma por semana.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Tirar folga',
+        onPress: async () => {
+          try {
+            await takeRestDay(toISODate());
+            await load();
+          } catch (e) {
+            Alert.alert('Não deu pra tirar folga', friendlyError(e));
+          }
+        },
+      },
+    ]);
+  }
+
+  async function cancelRest() {
+    try {
+      await cancelRestDay(toISODate());
+      await load();
+    } catch (e) {
+      Alert.alert('Não deu pra cancelar', friendlyError(e));
+    }
+  }
 
   const refresh = async () => {
     setRefreshing(true);
@@ -108,7 +153,14 @@ export default function ChallengesScreen() {
             </Animated.View>
 
             <Animated.View entering={enter(1)}>
-              <TodayCard dates={dates} canCheckIn={hasActive} onCheckIn={() => router.push('/checkin/new')} />
+              <TodayCard
+                dates={dates}
+                restDays={restDays}
+                canCheckIn={hasActive}
+                onCheckIn={() => router.push('/checkin/new')}
+                onRest={confirmRest}
+                onCancelRest={cancelRest}
+              />
             </Animated.View>
 
             <Animated.View entering={enter(2)} style={styles.actions}>
@@ -156,7 +208,12 @@ export default function ChallengesScreen() {
             />
           )
         }
-        ListFooterComponent={<RecentActivity items={recent} userId={userId} />}
+        ListFooterComponent={
+          <>
+            {week && <WeekCard summary={week} userId={userId} />}
+            <RecentActivity items={recent} userId={userId} />
+          </>
+        }
       />
       <StatusBarScrim />
     </>

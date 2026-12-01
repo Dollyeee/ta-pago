@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useGradients, useTheme } from '@/hooks/use-theme';
 import { computeAchievements } from '@/lib/achievements';
-import { fetchChampionCount, fetchMyStats, type MyStats } from '@/lib/api';
+import { fetchChampionCount, fetchMyStats, fetchRestDays, type MyStats } from '@/lib/api';
 import { addDays, currentStreak, toISODate } from '@/lib/dates';
 
 const HEATMAP_WEEKS = 10;
@@ -18,6 +18,7 @@ export function ProfileStats({ userId }: { userId: string }) {
   const { brand } = useGradients();
   const [stats, setStats] = useState<MyStats | null>(null);
   const [championCount, setChampionCount] = useState(0);
+  const [restDays, setRestDays] = useState<string[]>([]);
   const today = toISODate();
 
   useFocusEffect(
@@ -27,6 +28,9 @@ export function ProfileStats({ userId }: { userId: string }) {
         .catch(() => {});
       fetchChampionCount(userId, toISODate())
         .then(setChampionCount)
+        .catch(() => {});
+      fetchRestDays(userId)
+        .then(setRestDays)
         .catch(() => {});
     }, [userId])
   );
@@ -39,7 +43,7 @@ export function ProfileStats({ userId }: { userId: string }) {
   return (
     <>
       <View style={styles.statsGrid}>
-        <StatBox icon="flame" value={stats ? currentStreak(stats.dates) : '–'} label="dias seguidos" />
+        <StatBox icon="flame" value={stats ? currentStreak(stats.dates, today, restDays) : '–'} label="dias seguidos" />
         <StatBox icon="calendar" value={stats?.days ?? '–'} label="dias treinados" />
         <StatBox icon="checkmark-done" value={stats?.checkins ?? '–'} label="treinos pagos" />
         <StatBox icon="time" value={stats ? Math.round(stats.minutes / 60) : '–'} label="horas de treino" />

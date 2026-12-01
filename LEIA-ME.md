@@ -15,17 +15,21 @@ App de desafios de treino entre amigos ("treinou? posta; não treinou? vai ser c
 
 - Criar conta com email e senha
 - Criar desafios com data de início, duração e forma de pontuar (dias treinados, check-ins ou minutos)
-- Convidar amigos com um código de 6 letras (botão de compartilhar manda direto no WhatsApp)
+- Convidar amigos com um link (`/ta-pago/convite/?c=CÓDIGO`) que abre o app, ou o web app no iPhone, já entrando no desafio; o código de 6 letras continua valendo
 - Check-in com foto (câmera ou galeria), atividade, duração e descrição, valendo para vários desafios de uma vez
-- Ranking com medalhas, feed de treinos, reações (🔥💪👏😂), comentários e chat por desafio
+- Ranking com pódio, feed de treinos, reações (🔥💪👏😂), comentários e chat por desafio
+- Fim de desafio: aviso no último dia, resultado no dia seguinte (campeão e quem paga a aposta), resultado pra mandar no grupo e revanche com a mesma galera
 - Tudo sincronizado em tempo real entre os celulares
 - Perfil com foto, sequência de dias, estatísticas, mapa das últimas 10 semanas e conquistas
 - Regras do desafio (treino mínimo, 1 check-in por dia) e aposta ("quem perder paga o açaí")
-- Barra "quem treinou hoje" com botão de **cutucar** quem faltou
+- Barra "quem treinou hoje" com botão de **cobrar** quem faltou (cada cobrança sorteia uma frase)
+- Folga: 1 por semana, não quebra a sequência e ninguém pode cobrar quem tá de folga
+- Semana da galera no início (dias pagos de cada um e o caloteiro da semana) e resumo por notificação no domingo às 21h
 - Perfil dos amigos, editar check-in e desafio, dono remove participante, excluir conta
 - Notificações: check-in da galera, comentário no seu treino, chat, cutucada e lembrete às 20h
 - Importar treino do relógio / Google Fit (Health Connect)
 - Esqueci minha senha (código por email)
+- Erros do app vão pra tabela `app_errors` (veja [Erros e backup](#erros-e-backup))
 - 13 temas (Cyberpunk é o padrão), 7 deles com fonte própria nos títulos, escolhidos em Perfil › Tema
 
 ---
@@ -149,9 +153,28 @@ O email grátis do Supabase **só entrega pra quem é da sua equipe no Supabase*
 2. No painel do Supabase › **Authentication › Emails › SMTP Settings**, ative o SMTP próprio com: host `smtp.gmail.com`, porta `587`, usuário = seu Gmail, senha = a senha de app, remetente = seu Gmail, nome = `Tá Pago`.
 3. Depois disso aplique o modelo do email com o código (`supabase/templates/recovery.html`). O plano grátis só libera editar o modelo com SMTP próprio configurado.
 
+## Erros e backup
+
+**Erros do app:** o app publicado manda os erros (tela quebrada, erro solto, promessa sem `catch`) pra tabela `app_errors`, com versão, atualização e plataforma. Pra ver os últimos:
+
+```sql
+select created_at, message, context from public.app_errors order by created_at desc limit 20;
+```
+
+Cada erro vai uma vez por sessão, com limite de 30 por pessoa por hora. Erros com mais de 60 dias são apagados toda semana.
+
+**Backup:** `node scripts/backup.mjs` salva as tabelas em JSON, as contas (só id, email e data, sem senha) e as fotos em `Documentos/Tá Pago - backups/AAAA-MM-DD`, guardando os últimos 8. No PC do dono ele roda sozinho pelo Agendador de Tarefas do Windows (tarefa "Ta Pago - backup semanal", domingo às 22h, ou na próxima vez que o PC ligar). Usa o login do Supabase CLI da máquina e não precisa de Docker. A pasta tem dados pessoais da galera, então não coloque ela no git.
+
+**Tarefas agendadas no banco (pg_cron, horário UTC):**
+
+- `bora-lembrete-diario` (`0 23 * * *`): lembrete das 20h, que pula quem tá de folga.
+- `ta-pago-resumo-semanal` (`0 0 * * 1`): resumo de domingo às 21h.
+- `ta-pago-marcos-desafio` (`0 15 * * *`): ao meio-dia, o aviso de último dia e o resultado dos desafios.
+- `ta-pago-limpa-erros` e `bora-limpa-historico-cron`: faxina semanal.
+
 ## Mudanças no banco
 
-`supabase/schema.sql` é o banco completo pra um projeto novo. Mudanças depois da primeira versão ficam também em `supabase/updates/` (ex.: `001-v1.1.sql`, `003-web-push.sql`), pra rodar no SQL Editor de um banco que já existe. A `003` só liga o web push depois de criar os dois segredos no Vault (as instruções estão no começo do arquivo).
+`supabase/schema.sql` é o banco completo pra um projeto novo. Mudanças depois da primeira versão ficam também em `supabase/updates/` (ex.: `001-v1.1.sql`, `003-web-push.sql`, `004-v1.2.sql`), pra rodar no SQL Editor de um banco que já existe. A `003` só liga o web push depois de criar os dois segredos no Vault (as instruções estão no começo do arquivo).
 
 ---
 
@@ -179,6 +202,9 @@ src/components/web-dialogs.web.tsx  alertas e compartilhar no navegador
 src/app/(app)/(tabs)/_layout.web.tsx  barra de abas do web app
 public/                      index.html, manifesto, ícones e service worker do web app
 scripts/build-web.mjs        gera o web app em docs/app
+scripts/backup.mjs           backup dos dados e fotos numa pasta do PC
+src/app/convite/[code].tsx   link de convite (fora das rotas protegidas: funciona sem conta)
+docs/convite/                página do convite no site (abre o app ou o web app)
 supabase/functions/web-push/ Edge Function que entrega as notificações do web app
 docs/                        site do GitHub Pages (docs/app é o web app gerado)
 src/lib/health.ts            leitura dos treinos do Health Connect

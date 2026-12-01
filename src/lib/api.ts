@@ -28,6 +28,12 @@ export function friendlyError(error: unknown): string {
   if (/network request failed|failed to fetch/i.test(message)) return 'Sem conexão com a internet.';
   if (/messages_one_nudge_per_day|duplicate key/i.test(message)) return 'Já cobrou essa pessoa hoje. Deixa ela respirar 😅';
   if (/invalid_nudge/i.test(message)) return 'Não dá pra cobrar essa pessoa.';
+  if (/target_resting/i.test(message)) return 'Hoje é dia de folga dessa pessoa. Deixa ela descansar 😴';
+  if (/rest_trained/i.test(message)) return 'Você já pagou treino nesse dia, não precisa de folga 💪';
+  if (/rest_week_used/i.test(message)) return 'Você já usou a folga dessa semana. Semana que vem tem outra 😉';
+  if (/rest_invalid_day/i.test(message)) return 'A folga vale só pra hoje ou ontem.';
+  if (/rematch_not_ended/i.test(message)) return 'A revanche só rola depois que o desafio acabar.';
+  if (/not_member/i.test(message)) return 'Você não tá nesse desafio.';
   if (/token has expired|otp.*(expired|invalid)|invalid.*otp/i.test(message)) return 'Código inválido ou expirado. Peça outro.';
   if (/should be different from the old/i.test(message)) return 'A nova senha precisa ser diferente da atual.';
   if (/for security purposes/i.test(message)) return 'Espere alguns segundos antes de pedir outro código.';
@@ -174,6 +180,53 @@ export async function removeMember(challengeId: string, userId: string) {
 }
 
 /** Quem já fez check-in hoje nesse desafio */
+// ---------------------------------------------------------------------
+// Folga (1 por semana, mantém a sequência)
+// ---------------------------------------------------------------------
+
+/** Dias de folga de alguém (eu ou um amigo de desafio) */
+export async function fetchRestDays(userId: string): Promise<string[]> {
+  const rows = check(await supabase.from('rest_days').select('day').eq('user_id', userId)) as { day: string }[];
+  return rows.map((r) => r.day);
+}
+
+/** Quem dessa lista tirou folga no dia */
+export async function fetchRestingOn(userIds: string[], day: string): Promise<Set<string>> {
+  if (!userIds.length) return new Set();
+  const rows = check(
+    await supabase.from('rest_days').select('user_id').in('user_id', userIds).eq('day', day)
+  ) as { user_id: string }[];
+  return new Set(rows.map((r) => r.user_id));
+}
+
+export async function takeRestDay(day: string) {
+  check(await supabase.rpc('take_rest_day', { p_day: day }));
+}
+
+export async function cancelRestDay(day: string) {
+  check(await supabase.rpc('cancel_rest_day', { p_day: day }));
+}
+
+// ---------------------------------------------------------------------
+// Resumo da semana
+// ---------------------------------------------------------------------
+
+export type WeekMember = { user_id: string; display_name: string; avatar_path: string | null; days: number; nudges: number };
+export type WeekSummary = { week_start: string; members: WeekMember[] };
+
+/** Dias pagos e cobranças recebidas por cada um da galera na semana atual (segunda a domingo) */
+export async function fetchWeekSummary(): Promise<WeekSummary> {
+  return check(await supabase.rpc('week_summary')) as WeekSummary;
+}
+
+// ---------------------------------------------------------------------
+// Erros do app (vão pra tabela app_errors; ninguém lê pelo app)
+// ---------------------------------------------------------------------
+
+export async function reportAppError(message: string, stack: string | null, context: Record<string, unknown>) {
+  await supabase.rpc('report_app_error', { p_message: message, p_stack: stack, p_context: context });
+}
+
 export async function fetchTrainedToday(challengeId: string, today: string): Promise<Set<string>> {
   const rows = check(
     await supabase.from('checkins').select('user_id').eq('challenge_id', challengeId).eq('checkin_date', today)
@@ -198,6 +251,34 @@ export async function fetchChampionCount(userId: string, today: string): Promise
 
 export async function joinChallenge(code: string): Promise<string> {
   return check(await supabase.rpc('join_challenge', { code })) as string;
+}
+
+export type ChallengePreview = {
+  id: string;
+  name: string;
+  member_count: number;
+  start_date: string;
+  end_date: string;
+  already_member: boolean;
+};
+
+/** Desafio de um código de convite, antes de entrar (null se o código não existe) */
+export async function fetchChallengePreview(code: string): Promise<ChallengePreview | null> {
+  const rows = check(await supabase.rpc('challenge_preview', { code })) as ChallengePreview[];
+  return rows[0] ?? null;
+}
+
+/** Revanche: desafio novo com as mesmas regras e a mesma galera. Devolve o id. */
+export async function createRematch(challengeId: string): Promise<string> {
+  return check(await supabase.rpc('create_rematch', { p_challenge: challengeId })) as string;
+}
+
+/** A revanche de um desafio, se já foi criada (e eu enxergo) */
+export async function fetchRematchId(challengeId: string): Promise<string | null> {
+  const row = check(
+    await supabase.from('challenges').select('id').eq('rematch_of', challengeId).maybeSingle()
+  ) as { id: string } | null;
+  return row?.id ?? null;
 }
 
 export async function leaveChallenge(challengeId: string, userId: string) {

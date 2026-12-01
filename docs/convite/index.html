@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Te chamaram pro Tá Pago 👀</title>
+<meta name="description" content="Entra no desafio de treino da galera. Treinou? Posta. Não treinou? Vai ser cobrado.">
+<meta property="og:title" content="Te chamaram pro Tá Pago 👀">
+<meta property="og:description" content="Entra no desafio de treino da galera. Treinou? Posta. Não treinou? Vai ser cobrado.">
+<meta property="og:image" content="https://dollyeee.github.io/ta-pago/assets/compartilhar.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d0a14">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root { --fundo:#0d0a14; --painel:#171126; --borda:#33264f; --texto:#ece6f5; --fraco:#a497bd; --roxo:#9d4dff; --rosa:#ff4d9d; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(70% 45% at 20% 0%, rgba(157,77,255,.32), transparent 70%), radial-gradient(60% 40% at 100% 100%, rgba(255,77,157,.14), transparent 70%), var(--fundo);
+  color: var(--texto); font: 16px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; place-items: center; min-height: 100vh;
+  padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+main { width: 100%; max-width: 420px; display: grid; gap: 22px; text-align: center; }
+.logo { width: 84px; height: 84px; border-radius: 22px; margin: 0 auto; box-shadow: 0 12px 40px -12px rgba(157,77,255,.8); }
+h1 { font: 800 clamp(30px, 8vw, 38px)/1.08 Outfit, system-ui, sans-serif; margin: 0; letter-spacing: -.02em; }
+h1 em { font-style: normal; background: linear-gradient(120deg, var(--roxo), var(--rosa)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+p { margin: 0; color: var(--fraco); }
+.codigo { display: grid; gap: 6px; padding: 18px; border-radius: 18px; background: var(--painel); border: 1px solid var(--borda); }
+.codigo small { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--fraco); }
+.codigo strong { font: 700 34px/1.1 "JetBrains Mono", monospace; letter-spacing: .2em; }
+.botoes { display: grid; gap: 12px; }
+.botao { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 22px; border-radius: 14px; font: 700 17px/1 Outfit, system-ui, sans-serif; text-decoration: none; color: #fff; border: 0; cursor: pointer; }
+.forte { background: linear-gradient(135deg, var(--roxo), var(--rosa)); box-shadow: 0 10px 28px -10px rgba(157,77,255,.8); }
+.leve { background: var(--painel); border: 1px solid var(--borda); color: var(--texto); }
+.botao:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
+.dica { font-size: 14px; }
+.dica b { color: var(--texto); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../assets/icone.png" alt="">
+  <h1>Te chamaram pro <em>Tá Pago</em> 👀</h1>
+  <p>Desafio de treino com a galera: treinou, posta. Não treinou, vai ser cobrado.</p>
+
+  <div class="codigo">
+    <small>Código do desafio</small>
+    <strong id="codigo">······</strong>
+    <button class="botao leve" id="copiar" type="button">Copiar código</button>
+  </div>
+
+  <!-- Android -->
+  <div class="botoes" id="android" hidden>
+    <a class="botao forte" id="abrir-app" href="#">Abrir no app</a>
+    <a class="botao leve" id="baixar" href="https://github.com/Dollyeee/ta-pago/releases/latest">Ainda não tenho o app</a>
+    <p class="dica" id="dica-android">Depois de instalar, volta aqui e toca em <b>Abrir no app</b>.</p>
+  </div>
+
+  <!-- iPhone e computador -->
+  <div class="botoes" id="web" hidden>
+    <a class="botao forte" id="abrir-web" href="../app/">Entrar no desafio</a>
+    <p class="dica" id="dica-iphone" hidden>No iPhone o Tá Pago roda pelo Safari. Depois de entrar, toca em <b>Compartilhar › Adicionar à Tela de Início</b> pra ter o ícone e as notificações.</p>
+  </div>
+</main>
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const code = (params.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+const ua = navigator.userAgent;
+const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const android = /Android/i.test(ua);
+
+document.getElementById("codigo").textContent = code || "——";
+document.getElementById("copiar").addEventListener("click", async (e) => {
+  try {
+    await navigator.clipboard.writeText(code);
+    e.target.textContent = "Copiado ✅";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById("codigo"));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  }
+});
+
+if (android) {
+  document.getElementById("android").hidden = false;
+  // abre o app no convite; sem o app instalado, o Chrome volta pra esta página pedindo pra baixar
+  const fallback = location.origin + location.pathname + "?c=" + code + "&semapp=1";
+  document.getElementById("abrir-app").href =
+    "intent://convite/" + code + "#Intent;scheme=boratreinar;package=com.boratreinar.app;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  if (params.has("semapp")) {
+    // sem o app: baixar vira o botão principal
+    const baixar = document.getElementById("baixar");
+    baixar.className = "botao forte";
+    baixar.textContent = "Baixar o app (Android)";
+    baixar.parentNode.insertBefore(baixar, document.getElementById("abrir-app"));
+    document.getElementById("abrir-app").className = "botao leve";
+    document.getElementById("abrir-app").textContent = "Já instalei: abrir no app";
+  }
+  // link direto do APK da última versão
+  fetch("https://api.github.com/repos/Dollyeee/ta-pago/releases/latest").then((r) => r.ok ? r.json() : null).then((rel) => {
+    const apk = rel && (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+    if (apk) document.getElementById("baixar").href = apk.browser_download_url;
+  }).catch(() => {});
+} else {
+  document.getElementById("web").hidden = false;
+  document.getElementById("abrir-web").href = "../app/convite/" + code;
+  document.getElementById("dica-iphone").hidden = !ios;
+}
+</script>
+</body>
+</html>

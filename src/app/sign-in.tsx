@@ -8,9 +8,10 @@ import { Button } from '@/components/button';
 import { SegmentedControl } from '@/components/chip';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { friendlyError } from '@/lib/api';
+import { peekPendingInvite } from '@/lib/pending-invite';
 import { supabase } from '@/lib/supabase';
 
 type Mode = 'login' | 'signup';
@@ -19,7 +20,9 @@ export default function SignInScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const [mode, setMode] = useState<Mode>('login');
+  // veio por um link de convite: quem chega assim geralmente ainda não tem conta
+  const [invite] = useState(peekPendingInvite);
+  const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -92,6 +95,17 @@ export default function SignInScreen() {
             </ThemedText>
           </ThemedText>
         </View>
+
+        {invite && (
+          <View style={[styles.invite, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}>
+            <ThemedText type="smallBold" style={styles.center}>
+              Te chamaram pra um desafio 👀
+            </ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
+              Entra ou cria sua conta e o desafio (código {invite}) abre na hora.
+            </ThemedText>
+          </View>
+        )}
 
         <SegmentedControl
           options={[
@@ -172,6 +186,12 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
+  },
+  invite: {
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: 2,
   },
   brand: {
     fontSize: 40,

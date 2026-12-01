@@ -20,13 +20,14 @@ English · [Português](README.pt-BR.md) · [Website](https://dollyeee.github.io
 
 ## What it does
 
-- **Challenges with your friends.** Pick how long it lasts and how it scores (days trained, workouts or minutes). Invite people with a 6-character code that goes straight to WhatsApp.
+- **Challenges with your friends.** Pick how long it lasts and how it scores (days trained, workouts or minutes). Invite people with a link that opens the app already joining the challenge (or use the 6-character code).
 - **"Pay" your workout** with a photo from the camera or gallery, the activity and how long it took. A single workout counts for every challenge you're in. You can also import it from your smartwatch, Google Fit or Samsung Health through Health Connect.
-- **A live leaderboard** with medals that updates on everyone's phone as soon as someone posts.
+- **A live leaderboard** with a podium that updates on everyone's phone as soon as someone posts. When the challenge ends: the final result, who pays the stake, a summary to share with the group and a **rematch** button.
 - **Today's bar** shows who already paid today's workout and who still owes it. Tap someone who owes it to **call them out**: they get a notification and it shows up in the chat.
 - **Rules and stakes:** a minimum workout length to count, at most one workout per day, and a bet like *"whoever loses buys açaí for everyone"*.
 - **Feed, reactions, comments and a chat** for each challenge, all in real time.
-- **Notifications** when a friend posts, comments on your workout, writes in the chat or calls you out, plus an 8 pm reminder if you haven't trained yet.
+- **Notifications** when a friend posts, comments on your workout, writes in the chat or calls you out (each call-out gets a random line), an 8 pm reminder if you haven't trained yet, and a Sunday recap of the week with the group's "deadbeat of the week".
+- **A rest day per week** that keeps your streak alive, and nobody can call you out on it.
 - **Profile and achievements:** your streak, a map of the last 10 weeks, 11 badges to unlock, and your friends' profiles.
 - **13 themes**, 7 of them with their own heading font.
 - **Updates itself:** new screens and fixes arrive without reinstalling.

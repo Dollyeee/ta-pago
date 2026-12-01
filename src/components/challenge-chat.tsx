@@ -66,7 +66,9 @@ export function ChallengeChat({ challengeId, userId, messages, onSent }: Props) 
                 <View style={[styles.nudge, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}>
                   <ThemedText type="caption" style={styles.nudgeText}>
                     👉 <ThemedText type="caption" style={styles.bold}>{author}</ThemedText> cobrou{' '}
-                    <ThemedText type="caption" style={styles.bold}>{target}</ThemedText>: paga o treino! ·{' '}
+                    <ThemedText type="caption" style={styles.bold}>{target}</ThemedText>:{' '}
+                  {/* cobranças novas trazem uma frase sorteada pelo banco; as antigas só tinham 👉 */}
+                  {item.content && item.content !== '👉' ? `“${item.content}”` : 'paga o treino!'} ·{' '}
                     {formatTime(item.created_at)}
                   </ThemedText>
                 </View>

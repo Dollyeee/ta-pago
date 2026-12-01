@@ -75,14 +75,23 @@ export function statusLabel(status: ChallengeStatus): string {
   }
 }
 
-/** Dias seguidos com treino terminando hoje (ou ontem, se ainda não treinou hoje) */
-export function currentStreak(dates: Iterable<string>, today = toISODate()): number {
-  const set = new Set(dates);
-  let cursor = set.has(today) ? today : addDays(today, -1);
+/**
+ * Dias seguidos com treino terminando hoje (ou ontem, se ainda não treinou hoje).
+ * Dia de folga não conta ponto, mas também não quebra a sequência.
+ */
+export function currentStreak(dates: Iterable<string>, today = toISODate(), restDays: Iterable<string> = []): number {
+  const trained = new Set(dates);
+  const rest = new Set(restDays);
+  let cursor = trained.has(today) || rest.has(today) ? today : addDays(today, -1);
   let streak = 0;
-  while (set.has(cursor)) {
-    streak++;
+  while (trained.has(cursor) || rest.has(cursor)) {
+    if (trained.has(cursor)) streak++;
     cursor = addDays(cursor, -1);
   }
   return streak;
+}
+
+/** Segunda-feira da semana de uma data (a semana do app vai de segunda a domingo) */
+export function weekStart(iso = toISODate()): string {
+  return addDays(iso, -((parseISODate(iso).getDay() + 6) % 7));
 }

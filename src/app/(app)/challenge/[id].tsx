@@ -19,6 +19,7 @@ import { ChallengeChat } from '@/components/challenge-chat';
 import { CheckinCard } from '@/components/checkin-card';
 import { SegmentedControl } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
+import { ChallengeResult } from '@/components/challenge-result';
 import { LeaderboardRow } from '@/components/leaderboard';
 import { Podium } from '@/components/podium';
 import { ProgressBar } from '@/components/progress-bar';
@@ -37,6 +38,9 @@ import {
   fetchLeaderboard,
   fetchMessages,
   fetchTrainedToday,
+  fetchRestingOn,
+  fetchRematchId,
+  createRematch,
   friendlyError,
   leaveChallenge,
   nudge,
@@ -62,6 +66,8 @@ export default function ChallengeScreen() {
   const [challenge, setChallenge] = useState<Challenge | null | undefined>(undefined);
   const [board, setBoard] = useState<Row[]>([]);
   const [trainedToday, setTrainedToday] = useState<Set<string>>(new Set());
+  const [restingToday, setRestingToday] = useState<Set<string>>(new Set());
+  const [rematchId, setRematchId] = useState<string | null>(null);
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [feedCursor, setFeedCursor] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -78,6 +84,17 @@ export default function ChallengeScreen() {
         ]);
         setBoard(rows);
         setTrainedToday(trained);
+        fetchRestingOn(
+          rows.map((r) => r.user_id),
+          toISODate()
+        )
+          .then(setRestingToday)
+          .catch(() => {});
+        if (challengeStatus(c.start_date, c.end_date).state === 'ended') {
+          fetchRematchId(c.id)
+            .then(setRematchId)
+            .catch(() => {});
+        }
       }
     } catch {
       setChallenge((current) => current ?? null);
@@ -120,6 +137,7 @@ export default function ChallengeScreen() {
       { table: 'challenge_members', filter },
       { table: 'comments', filter },
       { table: 'reactions', filter },
+      { table: 'rest_days' },
     ],
     () => {
       loadChallenge();
@@ -246,6 +264,28 @@ export default function ChallengeScreen() {
     ]);
   }
 
+  function confirmRematch() {
+    if (!challenge) return;
+    Alert.alert(
+      'Revanche? 🔁',
+      'Cria um desafio novo com as mesmas regras e a mesma galera, começando hoje. Todo mundo já entra (quem não quiser é só arregar).',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Bora',
+          onPress: async () => {
+            try {
+              const newId = await createRematch(challenge.id);
+              router.replace({ pathname: '/challenge/[id]', params: { id: newId } });
+            } catch (e) {
+              Alert.alert('Não deu pra criar a revanche', friendlyError(e));
+            }
+          },
+        },
+      ]
+    );
+  }
+
   function confirmRemove(row: Row) {
     if (!challenge || !isOwner || row.user_id === userId) return;
     const challengeId = challenge.id;
@@ -277,6 +317,15 @@ export default function ChallengeScreen() {
 
   const hero = (
     <View style={styles.hero}>
+      {status.state === 'ended' && (
+        <ChallengeResult
+          challenge={challenge}
+          board={board}
+          rematchId={rematchId}
+          onRematch={confirmRematch}
+          onOpenRematch={(rid) => router.push({ pathname: '/challenge/[id]', params: { id: rid } })}
+        />
+      )}
       {!!challenge.description && <ThemedText type="small">{challenge.description}</ThemedText>}
       <View style={[styles.heroCard, { backgroundColor: theme.backgroundElement, borderColor: theme.cardBorder }]}>
         <View style={styles.heroRow}>
@@ -323,6 +372,7 @@ export default function ChallengeScreen() {
         <TodayBar
           members={board}
           trained={trainedToday}
+          resting={restingToday}
           userId={userId}
           onOpen={openProfile}
           onNudge={confirmNudge}
