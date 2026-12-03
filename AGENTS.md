@@ -53,7 +53,7 @@ Docs: https://docs.expo.dev/eas/index.md
   - **Deep links:** they hit `docs/404.html`, which redirects to `/ta-pago/app/?__p=/route`. The index script restores the route and stores it in sessionStorage, and `usePushController` (web) navigates there once the session loads.
   - **Web-only files:** `src/app/(app)/(tabs)/_layout.web.tsx` (bottom tabs, since NativeTabs on web render at the top), `src/lib/notifications.web.ts`, `src/components/web-dialogs.web.tsx`.
   - **Alerts and sharing:** react-native-web's `Alert.alert` is a no-op. `WebDialogs` replaces it with a themed modal and makes `Share.share` fall back to the clipboard, so keep using `Alert.alert`.
-  - **Missing on web:** `Appearance.setColorScheme` doesn't exist there (guarded). On web, photos upload via `fetch(uri)` instead of expo-file-system. Health Connect is Android-only.
+  - **Missing on web:** `Appearance.setColorScheme` doesn't exist there (guarded). On web, `uploadPhoto` (`src/lib/photos.ts`) skips expo-image-manipulator and draws the photo straight into a ≤1080px canvas (`shrinkOnWeb`): the manipulator copies the full-size photo into a canvas first, and 24/48 MP iPhone photos exceed iOS Safari's canvas limit ("The index is not in the allowed range"). Health Connect is Android-only.
 - Web push (Supabase update `003-web-push.sql`):
   - Subscriptions live in `web_push_subscriptions` (only via the `register_web_push`/`unregister_web_push` RPCs).
   - `push_to_users` also POSTs to the Edge Function `web-push` (`supabase/functions/web-push`, Deno, `jsr:@negrel/webpush`, deployed with `--no-verify-jwt --use-api`). It finds the function URL and shared secret in Vault (`web_push_url`, `web_push_secret`).
